@@ -12,6 +12,7 @@ raea's craft guides (`raea guide NAME` prints the same text).
 | a 3D game: state, input, many entities, collisions, state machines | [3d/games.md](3d/games.md), after [3d.md](3d.md) |
 | physics (bodies, joints) through a Bevy plugin | [3d/plugins.md](3d/plugins.md) |
 | what a game has to do for the people playing it | [craft/modes/play.md](craft/modes/play.md) |
+| a playable ad for AppLovin, Unity, Google, Meta, TikTok and the other networks: its shape, the store, what it can't have, `raea playable` | [motion/playable.md](motion/playable.md) |
 | its sound | [sound.md](sound.md) |
 | a game made from shipped game assets (models, kits) | [3d/assets.md](3d/assets.md) |
 | a Godot project: scripting it from TypeScript, running it headless, recording its frames | [3d/godot.md](3d/godot.md) |
@@ -24,6 +25,8 @@ raea's craft guides (`raea guide NAME` prints the same text).
 - `raea physics bake|goo|part` bakes what `<Physics>` and `<Goo>` need.
 - `raea export-game EDIT.tsx -o OUT --target mac-app|mac-cli` makes the game a program of its own: a Mac app or a
   command, to hand to someone who doesn't have raea.
+- `raea playable GAME.tsx -o DIR` makes the game a playable ad: one page or ZIP for each ad network, under its 5 MB
+  cap. The same file renders with `raea render` as the video ad ([motion/playable.md](motion/playable.md)).
 
 ## Checks
 

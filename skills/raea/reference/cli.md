@@ -519,6 +519,16 @@ raea export-game EDIT.tsx -o OUT [--target mac-app|mac-cli] [--name NAME] [--ico
 
 Flags: `--icon` (1), `--keys` (1), `--name` (1), `--no-strip`, `--player` (1), `--target` (1), `-o` (1).
 
+## raea playable
+
+Access: HEADLESS. Arguments besides flags: 1.
+
+```
+raea playable GAME.tsx -o DIR [--networks LIST] [--ios URL] [--android URL] [--title TEXT] [--cta TEXT] [--orientation portrait|landscape|both]   (a game as a playable ad: one page or ZIP per network (applovin, unity, google, meta, moloco, mintegral, tiktok, liftoff, preview), each under its 5 MB cap, from the TSX that renders as the video ad)
+```
+
+Flags: `--android` (1), `--cta` (1), `--ios` (1), `--networks` (1), `--orientation` (1), `--title` (1), `-o` (1).
+
 ## raea export
 
 Access: HEADLESS. Arguments besides flags: 2.
