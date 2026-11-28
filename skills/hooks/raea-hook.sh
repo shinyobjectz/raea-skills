@@ -2,7 +2,8 @@
 # The raea plugin's hooks. Claude Code hands this script the tool call on stdin, before a Bash command, after every
 # tool and as a turn ends, and `raea hook claude` answers it: media opened in the Mac's viewer is pointed at `raea show`
 # once, a saved composition gets raea's quick check, run locally, and what the person sent from the raea app (the
-# session's inbox) is handed over at the next step, a turn about to end going on to take it up.
+# session's inbox) is handed over at the next step, a turn about to end going on to take it up; what waited while the
+# session was closed is handed over as it starts again (SessionStart) or when the person next writes to it.
 #
 # It does nothing when raea isn't installed, and nothing when `raea skills install` has already put the same hooks
 # in ~/.claude/settings.json, so they never run twice.
