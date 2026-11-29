@@ -61,7 +61,7 @@ person's request turns out to be for another project partway through, stop, say 
   fontconfig (`apt install libasound2t64 libfontconfig1` on Ubuntu 24.04).
 - Another agent: `raea skills install --agent claude|codex|kimi|gemini` puts this skill where that agent reads skills.
   `--pin quieter` (any move) adds a `/quieter` that loads one move. It also adds raea's hooks to that agent (after a
-  composition is saved, `raea check --quick` runs and hands you what it finds; media opened in the Mac's viewer goes
+  composition is saved, `raea make check --at edit` runs and hands you what it finds; media opened in the Mac's viewer goes
   to `raea show` instead, once) and the Blender MCP server; `--no-hooks` and `--no-mcp` leave them out. In Claude Code
   the skill and hooks also come as a plugin: `/plugin install raea --marketplace shinyobjectz/raea-skills`.
 - This file's front matter names the raea it shipped with (`version:`). If `raea --version` prints another, read
@@ -213,8 +213,9 @@ Rules that keep renders right (`raea guide motion` has all ten, under "The core 
   time cuts from its map, never a constant BPM. npm packages and React apps: `raea guide apps`.
 - Generated media: `raea guide gen` before the first `raea gen`.
 
-`raea check --quick piece.tsx` checks three stills' text (clipped, cramped, safe areas) in about a second: run it
-after each save when no hook does. Then render, and look before you call it done:
+`raea make check piece.tsx --at edit` checks three stills' text (clipped, cramped, safe areas) in about a second: run
+it after each save when no hook does. Every render ends with `raea make check` on its export; look before you call
+it done:
 
 ```sh
 raea render piece.tsx --at 0,45,89 -o frames/                 # stills to look at: text fits, nothing overlaps

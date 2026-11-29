@@ -158,7 +158,7 @@ sections?: Array<Section>, deliver?: Array<Deliverable>, references?: Array<Refe
 story?: unknown, 
 /**
  * a scene, kit or shot made to a frozen plan and held to the review loop (docs/make.feature): `scene()`, `kit()`
- * or `shot()` from "raea/brief"; `raea make status` decides when it's done
+ * or `shot()` from "raea/brief"; `raea make check` decides when it's done
  */
 make?: Make, };
 export type Section = { heading: string, text: string, };

@@ -3,7 +3,7 @@
 A shot list in a crew's words ("slow push on the counter, handheld, 35 mm") becomes camera paths that can't lurch,
 checked on a framing sheet and for clearance before anything is rendered long. This is AnyShot's loop (MIT) on raea's
 camera: `raea/camera` for the moves, `raea make framing` and `lenschart` for the sheets, `raea scene stage
---clearance` for the camera's path through the set. `raea make status` holds the job; the Stop hook won't let you end
+--clearance` for the camera's path through the set. `raea make check` holds the job; the Stop hook won't let you end
 before it says done.
 
 ## What to do

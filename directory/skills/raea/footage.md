@@ -34,5 +34,7 @@ All HEADLESS (reference/cli.md has every flag):
 
 ## Checks
 
-`raea check --quick` after each save (text clipped, cramped, out of the safe areas), then the render's
-`raea check --manifest` before you show it ([motion/rendering.md](motion/rendering.md)).
+`raea make check` holds every cut: after each save (`--at edit`: text clipped, cramped, out of the safe areas), at
+every render's end (`--at render`: words heard whole, edit points in the pauses, lines even, faces and text), and
+before you show it (`--at publish`, with its contact sheet looked at: `raea make look`, then `raea make seen`).
+Each finding says what to change ([motion/rendering.md](motion/rendering.md)).

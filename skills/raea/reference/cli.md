@@ -338,6 +338,7 @@ Access: HEADLESS. Arguments besides flags: any number.
 
 ```
 raea cut TAKE "line" ... | --at A-B ... [--append]   (cuts.ts and words.json: a take under media/ cut in the pauses around each line it says, transcribed first if it has no TAKE.words.json; or at those seconds)
+raea words FILE [-o OUT.words.json]   (what FILE says, word by word, into its words.json beside it: parakeet-mlx on a Mac, the farm's Whisper on a raea cloud box)
 ```
 
 Flags: `--append`, `--at` (1).
@@ -433,8 +434,12 @@ Flags: `--at` (1), `--batch` (1), `--brief` (1), `--choose` (1), `--dry`, `--eye
 Access: HEADLESS. Arguments besides flags: 5.
 
 ```
-raea make status [DIR] [--json] [--plan]   (a scene, kit, shot, cut or goal held to its plan, `make` on brief.ts: what's missing, each gate (renders and checks, raea ask's calibrated questions, the critic on the kind's rubric), the judge's rounds, and whether it's done, decided in code; --plan writes the gates as check lines under the job's task in plan.org; the agent's Stop hook holds it there)
-raea make judge [DIR] [--by claude|kimi]   (a goal job: a fresh critic, which only reads, judges each `says` rule; review/goal.judge.json)
+raea make check [FILE...] [--at edit|render|publish|done] [--only ID,...] [--manifest M] [--json]   (every rule the job is held to at that moment: brief.ts's `make` contract, its packs and its own checks; with no contract, the floor; review/make.json; exit 1 on an error. The hook runs it at every save (edit) and stop (done), a render at its end, raea cloud at publish)
+raea make look FILE   (FILE's contact sheet beside it, to look at every frame)
+raea make seen FILE "what you see and would change" [--surprise "SECONDS s: what it is"]   (what was seen of FILE as it is now)
+raea make place FILE [--at S[,S...]] [--box WxH]   (the clearest places in a shot for a text box that size, in a 1080-wide frame)
+raea make gates [DIR] --json   (a scene, kit or shot job's record and critic gates, as raea/make's packs read them)
+raea make judge [--by claude|kimi]   (a goal's `says` rules judged by a fresh critic that only reads; review/goal.judge.json)
 raea make plan [DIR] [--no-review]   (the plan stop: review/plan/floor-plan.png, a grey-box blockout from the entrance and its review sheets, comparison.png beside reference 0)
 raea make refs [DIR] [--only ID,...] [--model M] [--dry]   (a kit: every object's reference from the style images, in the plan's style, then review/refs.png; --dry quotes it)
 raea make sheet refs [DIR]   (review/refs.png again: the style images, then every reference)

@@ -28,5 +28,5 @@ overview with the core rules every composition keeps, so read it first.
 
 ## Checks
 
-`raea check --quick` after each save; [motion/rendering.md](motion/rendering.md) for the full check and the quality an
+`raea make check --at edit` after each save (every render runs it at its end); [motion/rendering.md](motion/rendering.md) for the full check and the quality an
 export of type needs (`--quality master`).
