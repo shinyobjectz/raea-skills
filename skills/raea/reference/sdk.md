@@ -35,7 +35,7 @@ with a capital, hooks with `use`. A component's props are in its file.
 
 ## `raea/brief` (sdk/raea/src/brief.ts)
 
-`brief`, `cut`, `fingerprint`, `goal`, `kit`, `parts`, `scene`, `script`, `shot`, `taste`
+`brief`, `cut`, `fingerprint`, `goal`, `kit`, `parts`, `plan`, `rules`, `scene`, `script`, `shot`, `taste`, `workflow`
 
 ## `raea/camera` (sdk/raea/src/camera.ts)
 
@@ -43,7 +43,7 @@ with a capital, hooks with `use`. A component's props are in its file.
 
 ## `raea/check` (sdk/raea/src/check.ts)
 
-`check`, `declared`, `found`, `inside`, `named`, `runChecks`, `turned`, `worldOf`
+`MOMENTS`, `check`, `declared`, `found`, `inside`, `named`, `runChecks`, `runOnce`, `turned`, `worldOf`
 
 ## `raea/color` (sdk/raea/src/color.ts)
 
@@ -107,7 +107,7 @@ with a capital, hooks with `use`. A component's props are in its file.
 
 ## `raea/post_process` (sdk/raea/src/post_process.ts)
 
-`AntiAliasing`, `Bloom`, `Compute`, `DepthOfField`, `Fisheye`, `FramePass`, `GRADES`, `Grade`, `LensDistortion`, `Look`, `MotionBlur`, `Outline`, `ToneMapping`, `gradeLook`
+`AntiAliasing`, `Bloom`, `Compute`, `DepthOfField`, `Fisheye`, `FramePass`, `GRADES`, `Grade`, `LensDistortion`, `Look`, `MotionBlur`, `Outline`, `ToneMapping`, `defineLook`, `gradeLook`
 
 ## `raea/random-colors` (sdk/raea/src/random-colors.ts)
 
