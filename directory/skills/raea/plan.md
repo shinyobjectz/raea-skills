@@ -1,75 +1,90 @@
-# Planning and tasks: the project's plan.org
+# Planning and tasks: the project's plan.ts
 
-Every raea project keeps its work in one file, `plan.org` at the top of its folder. It is plain Org mode text (Emacs's
-outline format), and it is the to-do list the person sees in the raea app. It is the only list: the brief says what
-to make and holds no tasks, and a message from the person isn't a task until you plan one. You keep it: plan in it
-before work of more than one step, put on each task the feed item it waits on, close it with what you made, and add
-what you find left to do. Do this whether or not the person ever opens it; a plan nobody maintains is a blank list,
-and a blank list tells them nothing about where their project stands.
+Every raea project keeps its work in one file, `plan.ts` at the top of its folder, beside `brief.ts`. It is plain data
+in TypeScript, `export default plan({ tasks })`, and it is the to-do list the person sees in the raea app. It is the
+only list: the brief says what to make and holds no tasks, and a message from the person isn't a task until you plan
+one. You keep it: plan in it before work of more than one step, put on each task the feed item it waits on, close it
+with what you made, and add what you find left to do. Do this whether or not the person ever opens it; a plan nobody
+maintains is a blank list, and a blank list tells them nothing about where their project stands.
 
-An object's build plan (the parts a procedural object is checked against) is `NAME.parts.ts`, not this.
+The plan holds tasks, not rules. What the work must pass is the brief's `make` contract, checked by `raea make check`
+([SKILL.md](SKILL.md)); never copy a rule into the plan as a task. An object's build plan (the parts a procedural
+object is checked against) is `NAME.parts.ts`, not this.
 
 ## Where it is, and how you reach it
 
 - In the raea app (it launched you): the plan tools, `plan_read`, `plan_add`, `plan_update` and `plan_close`
   ([reference/feed.md](reference/feed.md)). Each turn's prompt also carries `raea://plan/<project>`: the open tasks by
   id. Use the tools rather than writing the file yourself, so the person's list changes at once.
-- Anywhere else (a terminal in the project's folder, a headless run): open `plan.org` and edit it as text. Keep every
-  `:ID:` as it is, and give a new task one (`t-` and eight lowercase letters and digits; the app gives one to a task
-  that has none the next time an agent reads the plan). The app reads the file again while the person's to-do list is
-  open and before each of its agents' turns, so they see your changes. With no `plan.org` yet, start one with the head
+- Anywhere else (a terminal in the project's folder, a headless run): open `plan.ts` and edit the data. Keep every
+  `id` as it is, and give a new task one (`t-` and eight lowercase letters and digits; the app gives one to a task that
+  has none the next time an agent reads the plan). The app reads the file again while the person's to-do list is open
+  and before each of its agents' turns, so they see your changes. With no `plan.ts` yet, start one like the example
   below.
-- Find the folder with `raea project --json` (SKILL.md section 0). The plan sits beside `brief.ts` or `brief.md`.
+- The file is read as data, never run: plain objects, arrays, strings, numbers, `true`, `false` and `null` only. No
+  variables, calls, spreads or `${}` in a string. A plan raea can't read is refused, naming its line and column, and
+  nothing is written over it.
+- Find the folder with `raea project --json` (SKILL.md section 0).
 
 ## What a plan looks like
 
-```org
-#+TITLE: Stay
-#+TODO: TODO | DONE DROPPED
+```ts
+import { plan } from "raea/task"
 
-* Look
-** TODO [#A] Light the oil door [1/3]                                      :look:
-DEADLINE: <2026-11-20 Fri>
-:PROPERTIES:
-:ID:       t-k3x9q2ab
-:AGENT:    a-light
-:ITEM:     i-door-2
-:END:
-- [X] warm key from the lamp
-- [ ] cool fill from the window
-- [ ] rim on the handle
-** DONE Grade the hall
-CLOSED: [2026-11-14 Sat 16:40]
-:PROPERTIES:
-:ID:       t-k3x8m1zz
-:ITEM:     i-hall-2
-:END:
-Graded warm; the window stays cold. [[item:i-hall-2]]
-* Sound
-** TODO Score the door opening
-:PROPERTIES:
-:ID:       t-k3xa0c4d
-:END:
+export default plan({
+  title: "Stay",
+  keywords: ["TODO | DONE DROPPED"],
+  tasks: [
+    {
+      title: "Look",
+      tags: ["look"],
+      tasks: [
+        {
+          id: "t-k3x9q2ab",
+          keyword: "TODO",
+          priority: "A",
+          title: "Light the oil door",
+          deadline: "2026-11-20",
+          props: { AGENT: "a-light", ITEM: "i-door-2" },
+          notes: ["- [X] warm key from the lamp", "- [ ] cool fill from the window", "- [ ] rim on the handle"],
+        },
+        {
+          id: "t-k3x8m1zz",
+          keyword: "DONE",
+          title: "Grade the hall",
+          closed: "2026-11-14 16:40",
+          props: { ITEM: "i-hall-2" },
+          notes: ["Graded warm; the window stays cold. [the hall](item:i-hall-2)"],
+        },
+      ],
+    },
+    {
+      title: "Sound",
+      tasks: [{ id: "t-k3xa0c4d", keyword: "TODO", title: "Score the door opening" }],
+    },
+  ],
+})
 ```
 
-- **Headings without a keyword are stages** (`* Look`, `* Sound`): they group the tasks under them. A task is a
-  heading with a keyword.
-- **Keywords are the file's own.** The `#+TODO:` line lists them, and its `|` splits the open words from the ones that
-  close a task. A plan the app makes has `TODO | DONE DROPPED`: `TODO` open, `DONE` finished, `DROPPED` no longer
-  wanted. A team's plan may have more (`TODO MAKING REVIEW | DONE DROPPED`, or its own words on another `#+TODO:`
-  line); raea reads any of them that way. Use the plan's own words and add none of yours. Where an open task stands
-  (under way, waiting on the person) is read from its item and from the work on it, so you needn't mark it as you go.
-- **Priority** `[#A]`, `[#B]` or `[#C]`, after the keyword. Use A for what blocks everything else, sparingly.
-- **Tags** after the words, between colons: `:look:sound:`. Letters, digits and `_`: write a dash as `_`
-  (`act_one`). A task inherits its stage's tags. The feed's views and an item's tags read them.
-- **Dates** on one line right after the heading, the planning line: `DEADLINE: <2026-11-20 Fri>` when it's due,
-  `SCHEDULED:` when to start it, and `CLOSED: [...]`, stamped when a task closes (in the app the tools stamp it). All
-  three share that one line; Org reads no second planning line, and a drawer under one is lost to it.
-- **Properties**, in the drawer: `:ID:` (every task has one, and it never changes), `:ITEM:` the feed item it stands
-  on or made, `:AGENT:` who has it by agent id (an `@name` while no agent has that name), `:FROM:` what asked for it
-  (`ITEM#COMMENT` for each note it answers, separated by spaces), `:LINK:` the same task in another tracker (below).
-  Anything else you add is kept.
-- **Links** by id, never by title: `[[item:i-hall-2]]` for a feed item, `[[id:t-k3x9q2ab]]` for another task.
+- **Entries without a keyword are stages** (`Look`, `Sound`): they group the tasks under them. A task is an entry with
+  a keyword. An entry's own `tasks` are what's under it.
+- **Keywords are the file's own.** `keywords` lists the plan's sequences, each with `|` splitting the open words from
+  the ones that close a task. A plan the app makes has `TODO | DONE DROPPED`: `TODO` open, `DONE` finished, `DROPPED`
+  no longer wanted. A team's plan may have more (`TODO MAKING REVIEW | DONE DROPPED`, or its own words); raea reads any
+  of them that way. Use the plan's own words and add none of yours. Where an open task stands (under way, waiting on
+  the person) is read from its item and from the work on it, so you needn't mark it as you go.
+- **`priority`** `"A"`, `"B"` or `"C"`. Use A for what blocks everything else, sparingly.
+- **`tags`**: a list of words. A task inherits its stage's tags, and the plan's own `tags` are every task's. The
+  feed's views and an item's tags read them.
+- **Dates**: `deadline` when it's due, `scheduled` when to start it, `closed` stamped when a task closes (in the app
+  the tools stamp it). A day is `"2026-11-20"`, a time `"2026-11-20 14:02"`, a repeat after it `"2026-11-24 09:00 +1w"`.
+- **`props`**: `ITEM` the feed item it stands on or made, `AGENT` who has it by agent id (an `@name` while no agent has
+  that name), `FROM` what asked for it (`ITEM#COMMENT` for each note it answers, separated by spaces), `LINK` the same
+  task in another tracker (below). Every value is a string. Anything else you add is kept. The task's id is `id`, never
+  a property, and it never changes.
+- **`notes`**: the lines under a task, one string each: its checkboxes (`"- [ ] x"`, `"- [X] x"`), words, links.
+- **Links** by id, never by title, written `[words](target)`: `[the hall](item:i-hall-2)` for a feed item,
+  `[](id:t-k3x9q2ab)` for another task.
 
 ## When to plan
 
@@ -82,8 +97,8 @@ list they act on. Plan before you make anything that takes more than one step, a
   before you touch anything. See the next section.
 - **At the start of a project**: its stages (Look, Script, Make, Sound, Deliver, or what fits), with the first few
   tasks under each. A long plan nobody will reach is noise: plan the next stretch in detail and the rest as stages.
-- **When you find more to do** (a fix a critique asks for, a shot you need, a question for the person): add it where
-  it belongs, instead of keeping it in your head or in a chat message.
+- **When you find more to do** (a fix `raea make check` names, a shot you need, a question for the person): add it
+  where it belongs, instead of keeping it in your head or in a chat message.
 
 ## Notes from the person: plan them first
 
@@ -95,8 +110,8 @@ anything:
 2. **Write the work as tasks, in your words**: what you'll change, where, and what done looks like. "Rebuild the jaw
    hinge so the mouth opens without tearing at the corners", not "jaw looks broken". Several notes that are one fix
    are one task (its steps as checkboxes); one note that is several fixes is several tasks.
-3. **Link each task to the notes it answers**: `:FROM:` the item and comment ids as `ITEM#COMMENT`, as many as it
-   answers, separated by spaces (`:FROM: i-head-5#c-a1 i-head-5#c-a4`). In the app that's `plan_add` with
+3. **Link each task to the notes it answers**: `FROM` the item and comment ids as `ITEM#COMMENT`, as many as it
+   answers, separated by spaces (`props: { FROM: "i-head-5#c-a1 i-head-5#c-a4" }`). In the app that's `plan_add` with
    `"from": "i-head-5#c-a1 i-head-5#c-a4"`. The person's to-do list then shows your tasks in place of their notes;
    a note no task names stays listed as waiting for you.
 4. **A note that asks for nothing** (an approval, a thank-you, a question you answer in a line) gets no task: settle
@@ -112,13 +127,12 @@ anything:
 2. **As you go**, tick its checkboxes as each step is done (`plan_update` with `check: N`, 0 first).
 3. **Waiting on the person** (a pick, an approval, a note): put the item they're to look at on the task (`plan_update`
    with `item`). When they approve that item, or any later version of it, the task closes DONE on its own, stamped
-   `CLOSED`, with nobody asked. That's how the storyboard a gate waits on, a cut sent for approval or a question they
+   `closed`, with nobody asked. That's how the storyboard a gate waits on, a cut sent for approval or a question they
    answer closes its task.
 4. **Close it** as you finish, in the same turn, when nothing waits on the person: `plan_close` with the item you
-   posted (feed_post's answer) and one line on what was done. That stamps `CLOSED` and links the work. Outside the
-   app: change the keyword to the plan's closing word (`DONE`), put `CLOSED: [YYYY-MM-DD Day HH:MM]` at the start of
-   the planning line (make one right under the heading when it has no DEADLINE or SCHEDULED), and put the item's id
-   in `:ITEM:`.
+   posted (feed_post's answer) and one line on what was done. That stamps `closed` and links the work. Outside the
+   app: change `keyword` to the plan's closing word (`"DONE"`), add `closed: "YYYY-MM-DD HH:MM"`, and put the item's id
+   in `props.ITEM`.
 5. **No longer wanted**: `plan_close` with `state: "dropped"` and why. Remove a task only when it was a mistake; a
    dropped task keeps the record of what was decided.
 6. **Before you end the turn**: every task you finished is closed, and every one that waits on the person has its
@@ -138,51 +152,49 @@ plan_close  {"id": "t-k3x9q2ab", "item": "i-door-3", "note": "Warm key at 3200K,
 plan_close  {"id": "t-k3xa0c4d", "state": "dropped", "note": "The person cut the scene."}
 ```
 
-`under` is a stage heading's words (made when there's none) or a task's id (a subtask); an id that isn't in the plan
-is refused, not made into a stage. Each answer lists the open tasks again, with the new ids.
+`under` is a stage's words (made when there's none) or a task's id (a subtask); an id that isn't in the plan is
+refused, not made into a stage. Each answer lists the open tasks again, with the new ids.
 
 ## Big work: subtasks, checkboxes and progress
 
 - **Subtasks** for steps that each take real work or go to different agents: `plan_add` with `under:` the parent's id.
-  A parent with `[/]` (or `[%]`) in its words gets a cookie that counts its closed subtasks: `[2/5]`, `[40%]`.
-- **Checkboxes** for small steps inside one task (`checks` on `plan_add`, `add_check` on `plan_update`): `- [ ]` and
-  `- [X]` under the heading. With no subtasks, the cookie counts these.
+  raea counts a parent's progress from its closed subtasks; nothing writes a count into the file.
+- **Checkboxes** for small steps inside one task (`checks` on `plan_add`, `add_check` on `plan_update`): `"- [ ]"` and
+  `"- [X]"` lines in its `notes`. With no subtasks, progress counts these.
 - Keep it to two levels under a stage where you can. A plan the person can skim beats a complete one.
 
 ## What the person sees
 
 The to-do list in the app (the checkbox in a feed's header, and the Inbox's for every project) is this file: one line
 a task with its checkbox, its words and who has it; subtasks under their parents; done tasks folded under a count.
-They add, tick, reword, reorder and remove tasks there, and those are edits to `plan.org` too, so read the plan before
+They add, tick, reword, reorder and remove tasks there, and those are edits to `plan.ts` too, so read the plan before
 you change it rather than trusting what you read earlier. A round of notes sent on an item shows as one line ("6
 notes on “Head v5”") until you plan it; then your tasks stand in its place. The notes themselves you mark with
 `comment_task` ([collaborate.md](collaborate.md)).
 
-## The same task in another tracker: :LINK:
+## The same task in another tracker: LINK
 
 A team that also tracks work in Linear, Asana, Jira, GitHub or its own system keeps a task in step with its item
 there. Nothing in raea is written per tracker: the file says it all.
 
-```org
-#+TODO: TODO MAKING REVIEW | DONE DROPPED
-#+LINK_STATES: linear In Progress=MAKING; In Review=REVIEW; Done=DONE; Canceled=DROPPED
-
-** REVIEW Hero cut
-:PROPERTIES:
-:ID:       t-k3xb7e2q
-:LINK:     linear:ENG-12 asana:1209876543
-:END:
+```ts
+export default plan({
+  keywords: ["TODO MAKING REVIEW | DONE DROPPED"],
+  trackers: {
+    linear: { "In Progress": "MAKING", "In Review": "REVIEW", Done: "DONE", Canceled: "DROPPED" },
+  },
+  tasks: [{ id: "t-k3xb7e2q", keyword: "REVIEW", title: "Hero cut", props: { LINK: "linear:ENG-12 asana:1209876543" } }],
+})
 ```
 
-- **`:LINK:`** names the task's item in each other tracker as `SYSTEM:ID`, one per system, separated by spaces. The ID
-  is the tracker's own key (`ENG-12`, `acme/site#12`, a Trello short link), never a URL; a URL goes in the task's text.
-  One tracker item is one task. Never change a `:LINK:` someone else wrote: a sync reads it.
-- **`#+LINK_STATES:`** in the head, one line a system, maps that tracker's statuses to the plan's keywords
-  (`Status=KEYWORD`, separated by `;`). A status coming in becomes its keyword; a keyword going out becomes the first
-  status listed for it. Each keyword must be one of the plan's `#+TODO:` words.
+- **`LINK`** names the task's item in each other tracker as `SYSTEM:ID`, one per system, separated by spaces. The ID
+  is the tracker's own key (`ENG-12`, `acme/site#12`, a Trello short link), never a URL; a URL goes in the task's
+  notes. One tracker item is one task. Never change a `LINK` someone else wrote: a sync reads it.
+- **`trackers`** maps each system's statuses to the plan's keywords. A status coming in becomes its keyword; a keyword
+  going out becomes the first status listed for it. Each keyword must be one of the plan's `keywords` words.
 - **Fix what's wrong yourself.** `checkPlan` (below) names each problem with its fix: an entry that isn't
   `SYSTEM:ID`, a URL, a system twice on one task, one tracker item on two tasks, a mapped keyword the plan doesn't
-  have. Nothing else is required, so headings that only group, hold notes or hold settings are never flagged.
+  have. Nothing else is required, so stages that only group, hold notes or hold settings are never flagged.
 
 ## Extending it: @raea/task
 
@@ -196,20 +208,17 @@ defineKeywords({ name: "shots", words: "SHOT LIT GRADED | APPROVED" })
 defineProperty({ key: "SHOT", about: "the shot's number", check: (v) => (/^\d+[a-z]?$/.test(v) ? undefined : "a shot number, like 12 or 12a") })
 definePlanKind({ name: "shot", keywords: "shots", props: ["SHOT"], defaults: { tags: ["shot"] } })
 
-const plan = readPlan(text)                       // every heading, every task, nothing lost
-const { text: next } = applyEdits(text, [         // edits by id; every line it didn't touch is kept byte for byte
+const plan = readPlan(text)                       // every entry, every task; a plan it can't read has its `problem`
+const { text: next } = applyEdits(text, [         // edits by id; every value it didn't touch is kept
   { op: "add", title: "Shot 12: the door", kind: "shot", props: { SHOT: "12" }, under: "Look" },
   { op: "state", ref: "t-k3x9q2ab", state: "done", item: "i-door-3" },
 ])
 checkPlan(readPlan(next))                         // what's wrong, each with its fix: links, ids, kinds, properties
-trackersOf(plan.tasks[0])                         // [{ system: "linear", id: "ENG-12" }]: its :LINK: entries
-keywordFor(plan, "linear", "In Review")           // "REVIEW": a status coming in, by #+LINK_STATES:
+trackersOf(plan.tasks[0])                         // [{ system: "linear", id: "ENG-12" }]: its LINK entries
+keywordFor(plan, "linear", "In Review")           // "REVIEW": a status coming in, by `trackers`
 statusFor(plan, "linear", "DONE")                 // "Done": the status a keyword goes out as
 ```
 
-A word of a plugin's sequence written into a plan adds that sequence's `#+TODO:` line to the file's head, so Emacs
-cycles it too. `applyEdits` keeps every line it didn't change byte for byte; a heading whose keyword changes keeps its
-spacing and its tags' column, as Org's own `org-todo` does.
-
-`board`, `agenda` and `outline` are views of a plan; `defineView` adds one, and `useView(plan, name)` builds it in
-React. `answerPlanTool` answers the four plan tools on any text, for a host of your own.
+A word of a plugin's sequence written into a plan adds that sequence to the file's `keywords`. `board`, `agenda` and
+`outline` are views of a plan; `defineView` adds one, and `useView(plan, name)` builds it in React. `answerPlanTool`
+answers the four plan tools on any text, for a host of your own.

@@ -42,12 +42,12 @@ go wrong by starting to make things first and finding a home for them later, or 
    `cd` into the project's folder and read its context (section 3). Everything you make goes in it: compositions in
    `compositions/`, footage and media in `assets/`, renders in `out/`. Never in the home folder, the Desktop, a temp
    folder or wherever the shell happened to start.
-5. **Plan before you make.** `plan.org` at the top of the project's folder is its to-do list, the one the person
+5. **Plan before you make.** `plan.ts` beside the brief is the project's to-do list, the one the person
    sees in the app. Read it, find the task this work is (or add it), and for work of more than one step write the
    steps as tasks first. Notes from the person (a round of comments, a list of fixes) are planned first too: the work
    they ask for as tasks in your own words, each linked to the notes it answers, never the notes pasted in. Keep it as
    you go: mark tasks as you start them, close them with what you made, add what's left. In the app, the plan tools;
-   anywhere else, the file as Org text. [plan.md](plan.md) says how.
+   anywhere else, the file's data by hand. [plan.md](plan.md) says how.
 
 In the raea app, a chat opened from a project's feed is already in its workspace and project: work there. If the
 person's request turns out to be for another project partway through, stop, say so, and move to it before going on.
@@ -104,7 +104,7 @@ task needs.
 | generated images, video, sound or meshes | [gen.md](gen.md) |
 | the export, the share copy, platform specs, posting a deliverable | [delivery.md](delivery.md) |
 | working with the person in the raea app: the feed, rules, the editor, boards | [collaborate.md](collaborate.md) |
-| planning the work and keeping its tasks: the project's plan.org, the person's to-do list | [plan.md](plan.md) |
+| planning the work and keeping its tasks: the project's plan.ts, the person's to-do list | [plan.md](plan.md) |
 | checking a cut against the person's taste and rules, reading their notes on a sound, or teaching their fingerprint | [fingerprint.md](fingerprint.md) |
 | a story as data: who wants what, what happens and why, each cut's beats, checked, sampled and scored before anything is drawn (raea/story) | [craft/story/router.md](craft/story/router.md) |
 
@@ -159,7 +159,7 @@ its client's board.
   thing they should believe, or write your best guess and add its field to the brief's `assumed` list.
 - For a pitch, an explain or a story, plan first: write the deliverable's storyboard as `NAME.script.ts` beside the
   brief (`export default script({...})` from "raea/brief": scenes of beats, what's on screen and what each scene must
-  land; its fields are in reference/files.md), name it on the deliverable, and add its task to plan.org with the
+  land; its fields are in reference/files.md), name it on the deliverable, and add its task to plan.ts with the
   storyboard's feed item on it once posted ([plan.md](plan.md)): their approval closes it. `raea spec NAME.script.ts`
   checks it. Render nothing until the person approves it (PERSON).
 - Show a plan as what it will be, in this order: previz (a rough, fast raea render of the blocking, timing and

@@ -30,7 +30,7 @@ Post an item to the project's feed: a render to watch (.mp4), a still to look at
 | `uses` | optional | the library files it was made from (footage, stills, music) |
 | `controls` | optional | play: the game's controls |
 | `labels` | optional | what each part of it is, shown as tags beside the picture that point at their place on hover: when one still holds several things (a contact sheet, a side by side, before and after, a grid of props), label each instead of naming them by position in the title. A few words each, a detail paragraph only when a tag isn't enough. Places are fractions of the picture, 0-1 from its top left |
-
+ |
 ## feed_propose
 
 Access: PAGE, then PERSON (accept).
@@ -42,7 +42,7 @@ Propose a planned item for the person to accept: what you would make next, befor
 | `type` | required | string |
 | `title` | required | the item you would make |
 | `why` | optional | one line on why |
-
+ |
 ## comment_task
 
 Access: PAGE.
@@ -56,7 +56,7 @@ Mark the person's comments on an item as you work them: each edit comment they s
 | `state` | required | working: you've started them; done: they're settled |
 | `sub` | optional | the subagent working them, when several split the comments |
 | `note` | optional | done: one line on what changed, or why it can't be done |
-
+ |
 ## item_tags
 
 Access: PAGE.
@@ -67,7 +67,7 @@ Set the tags of an item already in the project's feed (feed_items lists them wit
 |---|---|---|
 | `item` | required | the item's id |
 | `tags` | required | its tags, whole |
-
+ |
 ## feed_brief
 
 Access: PAGE.
@@ -80,12 +80,12 @@ No input.
 
 Access: PAGE.
 
-Read the project's plan, plan.org at the top of its folder (Org mode): its open tasks under their stage headings, each with its id, keyword (one of the plan's own #+TODO: words), priority, tags, dates, progress, the feed item it stands on and who has it, and how many are closed. full: the whole file as well. Read it before you plan or change a task; the ids are how the other plan tools name tasks.
+Read the project's plan, plan.ts beside its brief.ts: its open tasks under their stage headings, each with its id, keyword (one of the plan's keywords), priority, tags, dates, progress, the feed item it stands on and who has it, and how many are closed. full: the whole file as well. Read it before you plan or change a task; the ids are how the other plan tools name tasks.
 
 | input | | |
 |---|---|---|
-| `full` | optional | the whole plan.org text as well: closed tasks, notes, checkboxes |
-
+| `full` | optional | the whole plan.ts as well: closed tasks, notes, checkboxes |
+ |
 ## plan_add
 
 Access: PAGE.
@@ -95,17 +95,17 @@ Add tasks to the project's plan, in order: before work of more than one step, it
 | input | | |
 |---|---|---|
 | `tasks` | required | the tasks, in order, each { title, under?, before?, after?, state?, priority?, tags?, deadline?, scheduled?, item?, agents?, from?, checks?, note? }: under a stage heading's words or a task's id; deadline and scheduled as YYYY-MM-DD; agents by id (you when left out); checks its checkboxes |
-
+ |
 ## plan_update
 
 Access: PAGE.
 
-Change tasks in the project's plan by id: set its keyword (one of the plan's #+TODO: words; where an open task stands is read from its item and the work on it, so it needn't be marked as you go), tick a checkbox (check: its place, 0 first) or add one, change its words, priority, tags, dates, item or who has it, add a note, move it, or remove it (a mistake only: drop work that no longer applies with plan_close). Answers with the open tasks.
+Change tasks in the project's plan by id: set its keyword (one of the plan's keywords; where an open task stands is read from its item and the work on it, so it needn't be marked as you go), tick a checkbox (check: its place, 0 first) or add one, change its words, priority, tags, dates, item or who has it, add a note, move it, or remove it (a mistake only: drop work that no longer applies with plan_close). Answers with the open tasks.
 
 | input | | |
 |---|---|---|
 | `changes` | required | the changes, in order, each { id, state?, title?, priority?, tags?, deadline?, scheduled?, item?, agents?, note?, check?, done?, add_check?, move?, remove? }: state todo, making, review, done or dropped; check a checkbox's place (0 first) to tick; move { before, after or under } |
-
+ |
 ## plan_close
 
 Access: PAGE.
@@ -119,7 +119,7 @@ Close a task in the project's plan when its work is done: DONE with the time (CL
 | `item` | optional | the feed item that did it: feed_post's answer |
 | `note` | optional | one line on what was done, or why it was dropped |
 | `all` | optional | every checkbox and subtask under it is done too: they are ticked and closed with it |
-
+ |
 ## workspace_read
 
 Access: PAGE (Chat only).
@@ -137,7 +137,7 @@ Make a channel (a client, a game, a show) from one sentence on what it is. Retur
 | input | | |
 |---|---|---|
 | `about` | required | one sentence on what the channel is |
-
+ |
 ## editor_selection
 
 Access: PAGE.
@@ -165,7 +165,7 @@ Change the composition open in the editor, the way the person does, in the versi
 | `split` | optional | split the clip here, seconds |
 | `delete` | optional | delete the clip |
 | `ops` | optional | raea/editor operations on the open timeline's clip ids (editor_selection's timeline), made as one step |
-
+ |
 ## feed_items
 
 Access: PAGE.
@@ -183,7 +183,7 @@ Read a whiteboard item: its plan (what you or another agent wrote) and every ele
 | input | | |
 |---|---|---|
 | `board` | required | the whiteboard item's id |
-
+ |
 ## whiteboard_write
 
 Access: PAGE.
@@ -195,7 +195,7 @@ For mapping, not for showing the plan: how ideas, options and references connect
 | `board` | optional | the whiteboard to change; leave out to make a new one |
 | `plan` | optional | the whole board |
 | `patch` | optional | changes by id to the board's plan |
-
+ |
 ## flow_board
 
 Access: PAGE.
@@ -206,7 +206,7 @@ Put a ComfyUI workflow (UI or API format JSON, for example one a raea gen flow r
 |---|---|---|
 | `workflow` | required | absolute path of the workflow's .json on this machine |
 | `title` | required | the board's title |
-
+ |
 ## flow_write
 
 Access: PAGE.
@@ -219,7 +219,7 @@ Change a flow board's workflow (whiteboard_read shows its nodes and settings by 
 | `widgets` | optional | settings to change |
 | `modes` | optional | array |
 | `notes` | optional | a Note node's new text, or a new note (no node) |
-
+ |
 ## flow_run
 
 Access: PAGE.
@@ -229,7 +229,7 @@ Run a flow board's workflow as it stands through raea gen (ComfyUI). Its outputs
 | input | | |
 |---|---|---|
 | `board` | required | the flow board's item id |
-
+ |
 ## share_link
 
 Access: PAGE, when the person allows agents to share.
@@ -243,7 +243,7 @@ Share an item for review: its file goes up to the person's raea storage (Pro or 
 | `days` | optional | how long the link works, 1 to 365 (30 when left out) |
 | `download` | optional | let reviewers download the file |
 | `password` | optional | a password reviewers must give |
-
+ |
 ## share_links
 
 Access: PAGE, when the person allows agents to share.
@@ -254,7 +254,7 @@ List the person's review links, newest first: each one's url, item, state (live,
 |---|---|---|
 | `item` | optional | only this item's links |
 | `link` | optional | one link's id, in full |
-
+ |
 ## share_change
 
 Access: PAGE, when the person allows agents to share.
@@ -272,7 +272,7 @@ Change a live review link: its title, how many more days it works (from now), do
 | `reply` | optional | an answer to show on the link's page |
 | `parent` | optional | the comment it answers |
 | `resolve` | optional | a comment's id to mark resolved |
-
+ |
 ## bug_report
 
 Access: HOST.
@@ -286,7 +286,7 @@ Tell raea about a bug you found in raea itself: a raea command that fails or han
 | `command` | optional | the raea command that went wrong, when there was one |
 | `error` | optional | what it printed |
 | `dry_run` | optional | show what would be sent, and send nothing |
-
+ |
 ## ask
 
 Access: HOST.
@@ -302,7 +302,7 @@ Ask the decision model (clef-omni) about a render's, a sound's or a still's pict
 | `from` | optional | where to start looking, in seconds |
 | `to` | optional | where to stop looking, in seconds |
 | `with` | optional | files beside it, to pick between or compare (decide's questions) |
-
+ |
 ## storage_status
 
 Access: HOST.
@@ -312,7 +312,7 @@ What raea keeps on this Mac and in its cloud: every byte by place (projects' fil
 | input | | |
 |---|---|---|
 | `max` | optional | how many of the project's files to list, biggest first (50 when left out) |
-
+ |
 ## storage_plan
 
 Access: HOST.
@@ -322,7 +322,7 @@ A dry run of old and unused files: feed renders no item mentions (class render; 
 | input | | |
 |---|---|---|
 | `max` | optional | how many candidates to list, biggest first (300 when left out) |
-
+ |
 ## storage_trash
 
 Access: HOST, then PERSON (they confirm in Settings › Storage).
@@ -334,7 +334,7 @@ Ask the person to move files from a storage_plan list to the Trash. Moves nothin
 | `plan` | required | the list's id, from storage_plan |
 | `paths` | required | the paths from that list the person agreed to |
 | `why` | optional | one line the person sees with the list |
-
+ |
 ## footage_add
 
 Access: HOST.
@@ -345,7 +345,7 @@ Bring footage, sounds or stills into this project's assets/footage/ by their pat
 |---|---|---|
 | `files` | required | absolute paths of the clips or folders |
 | `go` | optional | true: add them (after a dry run you've read); left out: the dry run only |
-
+ |
 ## rules_read
 
 Access: HOST.
@@ -370,7 +370,7 @@ Add a standing rule to the project's rules (or the workspace's house rules, leve
 | `run` | optional | a script in the project's (or workspace's) folder, by its path there, that takes the file and exits 0 while the rule holds |
 | `axis` | optional | the fingerprint axis that holds it (clip, dark…), from rules_read |
 | `level` | optional | project (the default) or workspace |
-
+ |
 ## rule_check
 
 Access: HOST.
@@ -381,7 +381,7 @@ Hold a file (a render, a still, a sound, a game) to every rule that applies, bef
 |---|---|---|
 | `file` | required | the file to check, absolute or in the project's folder |
 | `verdicts` | optional | your own look at rules nothing measures: each { text (the rule's words, as rules_read gives them), held (true or false), at (a moment, 0:06), how (one line on what you looked at) } |
-
+ |
 ## project_collaborators
 
 Access: PAGE, when the person allows agents to share.
@@ -392,4 +392,4 @@ The people invited into this project (Team): list them, invite someone who has a
 |---|---|---|
 | `invite` | optional | a GitHub username or email to invite |
 | `remove` | optional | a collaborator's user id to remove (the list gives it) |
-
+ |
