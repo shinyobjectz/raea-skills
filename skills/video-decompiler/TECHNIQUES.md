@@ -52,7 +52,7 @@ Then draw it at the film's size, not the device's. A phone app shown whole in a 
   NASA SVS CGI Moon Kit `lroc_color_poles_1k.jpg` (svs.gsfc.nasa.gov/4720, NASA, public domain) and Wikimedia Commons
   `Land_ocean_ice_2048.jpg` (NASA Blue Marble, public domain). Take the 1k and 2k files, not the full-resolution originals.
 - **The sound recipe's samples are fetched, not shipped:** `sound-from-notes.py` reads `media/sounds/salamander-piano/`,
-  which `raea sounds get salamander/piano` writes (Salamander Grand Piano V2 by Alexander Holm, CC BY 3.0: credit it).
+  which `raea make sounds get salamander/piano` writes (Salamander Grand Piano V2 by Alexander Holm, CC BY 3.0: credit it).
 - **A count-up shows false numbers on the way.** One film's count from 0.0 to 3.8 cm showed "1.9 cm farther every year" at 3.0 s.
   The rule that every fact on screen is true in every frame applies to it: count a quantity that is true at each value
   (time passing, distance covered), or show the true number and move something else.
@@ -66,7 +66,7 @@ Nobody but the person can hear the film, so the sound is built from rules that h
 - **Music first.** One tempo, one key, a chord a bar, one pattern, a tune that comes back. Every event the picture shows is played inside it, on its grid and in its key.
 - **Each sound means one thing**, and keeps that meaning: a tick is a word arriving, a pluck is a reply.
 - **An opening can be struck.** One accepted film opens on single sounds out of silence, each on a change of picture, and brings the chords in with the name.
-- **An acoustic instrument is a recorded one.** A piano imitated with sines was the one fault a person found in an otherwise accepted film (`linden`); on recorded samples it passed. The other three films' music is frankly electronic (plucks, bells and keys made in code) and was accepted as it is. `raea sounds` lists open sample libraries, and `library/films/linden/media/sounds` holds four with their licences (a piano, plucked strings, a vibraphone, a glockenspiel); shift a note at most four semitones from its nearest sample; credit the library. Sounds that are frankly synthetic (ticks, blips, swells) are fine made in code.
+- **An acoustic instrument is a recorded one.** A piano imitated with sines was the one fault a person found in an otherwise accepted film (`linden`); on recorded samples it passed. The other three films' music is frankly electronic (plucks, bells and keys made in code) and was accepted as it is. `raea make sounds` lists open sample libraries, and `library/films/linden/media/sounds` holds four with their licences (a piano, plucked strings, a vibraphone, a glockenspiel); shift a note at most four semitones from its nearest sample; credit the library. Sounds that are frankly synthetic (ticks, blips, swells) are fine made in code.
 - **Make the sounds that matter audible on a phone**: presence between 1 and 5 kHz. A mix that measures well and has none reads as a flat bed at speed.
 - **Give it a floor and some width.** Films made here measure thinner in the low end and narrower in stereo than the films they were held against: a bass line under the chords, and events panned where they happen on screen.
 - **Rest before an arrival, and stop just before the name.**

@@ -27,8 +27,8 @@ a game, or renders single frames to check. This plugin teaches Claude to use rae
   still, a video or a sound in the Mac's viewer is stopped once and Claude is told to use `raea show`, which puts it in
   the raea app where you can answer it; the same command again goes through. This happens only while the raea app is
   installed. After Claude saves a composition (a `.tsx` file that calls `registerRoot`), or any file under a brief with a
-  `make` job, `raea make check --at edit` runs on it and Claude gets what it finds; at the end of each turn,
-  `raea make check --at done` keeps Claude working until every rule passes.
+  `make` job, `raea goal check --at edit` runs on it and Claude gets what it finds; at the end of each turn,
+  `raea goal check --at done` keeps Claude working until every rule passes.
 
 ## Install the plugin
 

@@ -48,22 +48,22 @@ raea add PKG[@RANGE]... [--dev] | remove NAME... | install [--offline]  [--in DI
 
 Flags: `--dev`, `--in` (1), `--offline`.
 
-## raea sao
+## raea make sao
 
 Access: HEADLESS. Arguments besides flags: 1.
 
 ```
-raea sao "PROMPT" [--seconds 2] [--seed 1] [--dir EDIT_DIR] [-o OUT.wav]   (foley, local)
+raea make sao "PROMPT" [--seconds 2] [--seed 1] [--dir EDIT_DIR] [-o OUT.wav]   (foley, local)
 ```
 
 Flags: `--dir` (1), `--seconds` (1), `--seed` (1), `-o` (1).
 
-## raea tokensynth
+## raea make tokensynth
 
 Access: HEADLESS. Arguments besides flags: 1.
 
 ```
-raea tokensynth "TIMBRE" [--notes C2,C3,C4] [--seconds 2] [--velocity 100] [--seed 1234] [--precision fp16] [--dir EDIT_DIR] [-o OUT_DIR]   (an instrument's notes, local)
+raea make tokensynth "TIMBRE" [--notes C2,C3,C4] [--seconds 2] [--velocity 100] [--seed 1234] [--precision fp16] [--dir EDIT_DIR] [-o OUT_DIR]   (an instrument's notes, local)
 ```
 
 Flags: `--dir` (1), `--notes` (1), `--precision` (1), `--seconds` (1), `--seed` (1), `--velocity` (1), `-o` (1).
@@ -88,12 +88,12 @@ raea song FILE [-o OUT.song.json] [--srt S.srt|none] [--plot OUT.png] [--size 24
 
 Flags: `--backend` (1), `--plot` (1), `--size` (1), `--srt` (1), `-o` (1).
 
-## raea sounds
+## raea make sounds
 
 Access: HEADLESS. Arguments besides flags: 2.
 
 ```
-raea sounds [WORDS] | sounds get PACK/INSTRUMENT [--notes ..|--all] [-o DIR]   (open sample libraries for a Sampler)
+raea make sounds [WORDS] | sounds get PACK/INSTRUMENT [--notes ..|--all] [-o DIR]   (open sample libraries for a Sampler)
 ```
 
 Flags: `--all`, `--notes` (1), `-o` (1).
@@ -128,22 +128,22 @@ raea show FILE... [--title T] [--ask LINE] [--project P] [--replaces ITEM] [--as
 
 Flags: `--as` (1), `--ask` (1), `--choice` (1), `--clip` (1), `--despite` (2), `--detail` (1), `--done` (1), `--inbox` (1), `--label` (1), `--labels` (1), `--note` (1), `--on` (1), `--open`, `--playable`, `--preview` (1), `--project` (1), `--question` (1), `--render` (1), `--replaces` (1), `--role` (1), `--sign` (1), `--states` (1), `--status` (1), `--sub` (1), `--title` (1), `--working` (1).
 
-## raea clothes
+## raea make clothes
 
 Access: HEADLESS. Arguments besides flags: any number.
 
 ```
-raea clothes [make NAME ["WHAT IT IS"] [--plain] [--set PATH=VALUE,...] [--colour #RRGGBB] | settings | cover NAME --parts PART[:SHARE],... --colour #RRGGBB [--stand MM] [--over UNDER] [--hard [--sole MM] [--sole-colour #RRGGBB] [--panels #RRGGBB,...]] | wear OUT_DIR GARMENT... [--body DIR] [--head HEAD_DIR]]   (clothes for SOMA's body from words: make sews a garment: a sewing pattern (GarmentCode, MIT) from the words, or the plain base with --plain, its settings changed by --set PATH=VALUE (settings lists them and what each may be), cut to SOMA's measurements, draped by raea's own cloth and baked, as assets/clothes/NAME.json and its .glb, in --colour or the palette's next; the first make sets up GarmentCode and its Python in raea's models folder; cover makes one by procedure in the same file, no picture: the skin of the parts named (hips, waist, torso, chest, neck, head, upperArm, foreArm, hand, thigh, shin, foot, toes; a limb's SHARE is how far along it from its top), in one colour, MM off the skin (6 unless said), --over a garment already made as the one under it; wear puts garments on a body, innermost first (each GARMENT a name or its .json): OUT_DIR/NAME.glb each, with OUT_DIR/body.glb the body without the skin wholly under cloth; --body DIR another SOMA body folder (a headless one for a head part); --head HEAD_DIR the head that joins it (head.json), whose skin the body's is graded to at the collar; alone, the project's garments. The first use fetches SOMA's body (NVlabs/SOMA-X, Apache-2.0) into raea's models folder and needs Blender: raea setup blender)
+raea make clothes [make NAME ["WHAT IT IS"] [--plain] [--set PATH=VALUE,...] [--colour #RRGGBB] | settings | cover NAME --parts PART[:SHARE],... --colour #RRGGBB [--stand MM] [--over UNDER] [--hard [--sole MM] [--sole-colour #RRGGBB] [--panels #RRGGBB,...]] | wear OUT_DIR GARMENT... [--body DIR] [--head HEAD_DIR]]   (clothes for SOMA's body from words: make sews a garment: a sewing pattern (GarmentCode, MIT) from the words, or the plain base with --plain, its settings changed by --set PATH=VALUE (settings lists them and what each may be), cut to SOMA's measurements, draped by raea's own cloth and baked, as assets/clothes/NAME.json and its .glb, in --colour or the palette's next; the first make sets up GarmentCode and its Python in raea's models folder; cover makes one by procedure in the same file, no picture: the skin of the parts named (hips, waist, torso, chest, neck, head, upperArm, foreArm, hand, thigh, shin, foot, toes; a limb's SHARE is how far along it from its top), in one colour, MM off the skin (6 unless said), --over a garment already made as the one under it; wear puts garments on a body, innermost first (each GARMENT a name or its .json): OUT_DIR/NAME.glb each, with OUT_DIR/body.glb the body without the skin wholly under cloth; --body DIR another SOMA body folder (a headless one for a head part); --head HEAD_DIR the head that joins it (head.json), whose skin the body's is graded to at the collar; alone, the project's garments. The first use fetches SOMA's body (NVlabs/SOMA-X, Apache-2.0) into raea's models folder and needs Blender: raea setup blender)
 ```
 
 Flags: `--body` (1), `--colour` (1), `--hard`, `--head` (1), `--over` (1), `--panels` (1), `--parts` (1), `--plain`, `--set` (1), `--sole` (1), `--sole-colour` (1), `--stand` (1).
 
-## raea motion
+## raea make motion
 
 Access: HEADLESS. Arguments besides flags: 1.
 
 ```
-raea motion "LINE" [--keys KEYS.json] [--seconds 5 | --frames N] [--seed 1] [--steps 100] [-o CLIP.json]   (body motion made on this machine by Kimodo (NVIDIA): a SOMA clip from a line of words and, with --keys, Kimodo constraints (full-body keyframes, hand or foot targets, a root path, as sdk/body/tools/between.ts writes them), as the clip sdk/body/tools/fromkimodo.ts reads. On a Mac it runs on MLX (Apple silicon's GPU): the first use fetches the motion model (1.1 GB) into raea's models folder, and the first new line its text encoder (8.8 GB: Llama 3 8B in 8 bits with LLM2Vec's adapters). On Linux and Windows it runs upstream Kimodo on PyTorch, set up once by raea setup motion: on an NVIDIA GPU with CUDA (the text encoder, 16 GB in bf16, on the CPU unless the card has 18 GB or more), else on the CPU alone; reading a new line on the CPU takes about 18 GB of memory. A line's words are read once and kept. Licences: Kimodo's weights NVIDIA's Open Model License, Meta Llama 3 the Meta Llama 3 Community License, LLM2Vec's adapters MIT, Kimodo's code Apache-2.0)
+raea make motion "LINE" [--keys KEYS.json] [--seconds 5 | --frames N] [--seed 1] [--steps 100] [-o CLIP.json]   (body motion made on this machine by Kimodo (NVIDIA): a SOMA clip from a line of words and, with --keys, Kimodo constraints (full-body keyframes, hand or foot targets, a root path, as sdk/body/tools/between.ts writes them), as the clip sdk/body/tools/fromkimodo.ts reads. On a Mac it runs on MLX (Apple silicon's GPU): the first use fetches the motion model (1.1 GB) into raea's models folder, and the first new line its text encoder (8.8 GB: Llama 3 8B in 8 bits with LLM2Vec's adapters). On Linux and Windows it runs upstream Kimodo on PyTorch, set up once by raea setup motion: on an NVIDIA GPU with CUDA (the text encoder, 16 GB in bf16, on the CPU unless the card has 18 GB or more), else on the CPU alone; reading a new line on the CPU takes about 18 GB of memory. A line's words are read once and kept. Licences: Kimodo's weights NVIDIA's Open Model License, Meta Llama 3 the Meta Llama 3 Community License, LLM2Vec's adapters MIT, Kimodo's code Apache-2.0)
 ```
 
 Flags: `--frames` (1), `--keys` (1), `--seconds` (1), `--seed` (1), `--steps` (1), `-o` (1).
@@ -228,12 +228,12 @@ Access: HEADLESS. Arguments besides flags: 1.
 raea hook [claude|codex|gemini|kimi]   (every agent's tool hooks, which raea skills install adds: before a shell command, media opened in the Mac's viewer while the raea app is installed is stopped once for raea show (the same command again goes through); after a save, the quick check on a composition)
 ```
 
-## raea next
+## raea goal next
 
 Access: HEADLESS. Arguments besides flags: 1.
 
 ```
-raea next [DIR]   (the two or three useful next steps for the project, from its brief, compositions, renders and checks)
+raea goal next [DIR]   (the two or three useful next steps for the project, from its brief, compositions, renders and checks)
 ```
 
 ## raea doctor
@@ -282,7 +282,7 @@ Access: HEADLESS. Arguments besides flags: 1.
 
 ```
 raea setup blender [--check] [--download]   (find Blender or download the LTS into ~/.raea/tools/blender, and install raea's add-on and the MCP add-on)
-raea setup motion [--check]   (what raea motion runs on, made where missing (--check only says): on a Mac the MLX models in raea's models folder (the motion model 1.1 GB, the text encoder 8.8 GB); on Linux and Windows, in raea's models folder's kimodo-torch, a Python 3.11 environment made by uv (which it needs on PATH: https://docs.astral.sh/uv) with PyTorch (its CUDA build where there is an NVIDIA driver, about 8 GB, else CPU only, about 2 GB) and upstream Kimodo (nv-tlabs/kimodo at e1c219c, Apache-2.0), then the weights: Kimodo-SOMA-RP-v1 (1.1 GB, NVIDIA Open Model License), LLM2Vec's two adapters (0.3 GB, MIT) and Meta Llama 3 8B Instruct in bf16 (16 GB, Meta Llama 3 Community License, from NousResearch's ungated copy, checked file by file against Meta's SHA-256); about 26 GB in all. It says what this machine has and where each network runs: the denoiser on CUDA when there is an NVIDIA GPU, else the CPU; the text encoder beside it on a GPU of 18 GB or more, else the CPU)
+raea setup motion [--check]   (what raea make motion runs on, made where missing (--check only says): on a Mac the MLX models in raea's models folder (the motion model 1.1 GB, the text encoder 8.8 GB); on Linux and Windows, in raea's models folder's kimodo-torch, a Python 3.11 environment made by uv (which it needs on PATH: https://docs.astral.sh/uv) with PyTorch (its CUDA build where there is an NVIDIA driver, about 8 GB, else CPU only, about 2 GB) and upstream Kimodo (nv-tlabs/kimodo at e1c219c, Apache-2.0), then the weights: Kimodo-SOMA-RP-v1 (1.1 GB, NVIDIA Open Model License), LLM2Vec's two adapters (0.3 GB, MIT) and Meta Llama 3 8B Instruct in bf16 (16 GB, Meta Llama 3 Community License, from NousResearch's ungated copy, checked file by file against Meta's SHA-256); about 26 GB in all. It says what this machine has and where each network runs: the denoiser on CUDA when there is an NVIDIA GPU, else the CPU; the text encoder beside it on a GPU of 18 GB or more, else the CPU)
 raea setup godot [--check]   (download Godot 4.6.1 with GodotJS, its TypeScript bindings (MIT), into ~/.raea/tools/godot: JavaScriptCore on the Mac, QuickJS on Windows and Linux; raea's own build (the Mac's notarized), else GodotJS's, each checked against its pinned sha256)
 ```
 
@@ -353,12 +353,12 @@ raea frame TAKE [--at S]   (how a take fits the edit: a talking take for <FaceFr
 
 Flags: `--at` (1).
 
-## raea component
+## raea make component
 
 Access: HEADLESS. Arguments besides flags: any number.
 
 ```
-raea component list | raea component add NAME ... [--shared] [--force] | raea part list | raea part add NAME ... [--shared] [--force]   (a ready component or set copied into components/, or the workspace's shared/components/ with --shared, yours to change; raea part is its old name)
+raea make component list | raea make component add NAME ... [--shared] [--force] | raea make component list | raea make component add NAME ... [--shared] [--force]   (a ready component or set copied into components/, or the workspace's shared/components/ with --shared, yours to change; raea part is its old name)
 ```
 
 Flags: `--force`, `--shared`.
@@ -368,7 +368,7 @@ Flags: `--force`, `--shared`.
 Access: HEADLESS. Arguments besides flags: any number.
 
 ```
-raea component list | raea component add NAME ... [--shared] [--force] | raea part list | raea part add NAME ... [--shared] [--force]   (a ready component or set copied into components/, or the workspace's shared/components/ with --shared, yours to change; raea part is its old name)
+raea make component list | raea make component add NAME ... [--shared] [--force] | raea make component list | raea make component add NAME ... [--shared] [--force]   (a ready component or set copied into components/, or the workspace's shared/components/ with --shared, yours to change; raea part is its old name)
 ```
 
 Flags: `--force`, `--shared`.
@@ -397,14 +397,14 @@ Access: HEADLESS. Arguments besides flags: 1.
 raea context PROJECT   (what to read before working on a project: taste, brief, look, the floor and its modes' guides)
 ```
 
-## raea solid
+## raea make solid
 
 Access: HEADLESS. Arguments besides flags: 2.
 
 ```
-raea solid info FILE.ts [--json] [--set k=v,...] [--expect E.json] [--walk]   (volume, box, pieces, genus per part; joints; predictions and mutants)
-raea solid view FILE.ts -o DIR [--set k=v,...] [--json]   (the solid's parts in colour and clay from fixed cameras)
-raea solid export FILE.ts -o OUT.glb [--set k=v,...] [--part NAME] [--colour #RRGGBB]   (the solid as one .glb for a Blender step, read back and checked)
+raea make solid info FILE.ts [--json] [--set k=v,...] [--expect E.json] [--walk]   (volume, box, pieces, genus per part; joints; predictions and mutants)
+raea make solid view FILE.ts -o DIR [--set k=v,...] [--json]   (the solid's parts in colour and clay from fixed cameras)
+raea make solid export FILE.ts -o OUT.glb [--set k=v,...] [--part NAME] [--colour #RRGGBB]   (the solid as one .glb for a Blender step, read back and checked)
 ```
 
 Flags: `--colour` (1), `--expect` (1), `--json`, `--part` (1), `--set` (1), `--walk`, `-o` (1).
@@ -414,7 +414,7 @@ Flags: `--colour` (1), `--expect` (1), `--json`, `--part` (1), `--set` (1), `--w
 Access: HEADLESS. Arguments besides flags: any number.
 
 ```
-raea judge DIR [--kind scene|kit|shot] [--by clef|kimi|claude] [--brief brief.ts] [--target T.png] [--json] [--dry] | judge eye DIR (CATEGORY=SCORE ... [--pass yes|no] | --by kimi|claude) | judge calibrate [--kind scene|kit|shot] [--json]   (a --review folder's sheets judged blind: clef-omni on the frozen rubric, or a fresh kimi or claude session on the judge prompt; --kind asks a raea make job's own rubric (a shot list's framing.png); the pass decided in code; clef advises until calibrated against your eye or an agent's, each kind on its own)
+raea judge DIR [--kind scene|kit|shot] [--by clef|kimi|claude] [--brief brief.ts] [--target T.png] [--json] [--dry] | judge eye DIR (CATEGORY=SCORE ... [--pass yes|no] | --by kimi|claude) | judge calibrate [--kind scene|kit|shot] [--json]   (a --review folder's sheets judged blind: clef-omni on the frozen rubric, or a fresh kimi or claude session on the judge prompt; --kind asks a scene, kit or shot goal's own rubric (a shot list's framing.png); the pass decided in code; clef advises until calibrated against your eye or an agent's, each kind on its own)
 ```
 
 Flags: `--brief` (1), `--by` (1), `--dry`, `--json`, `--kind` (1), `--pass` (1), `--target` (1).
@@ -434,13 +434,13 @@ Flags: `--at` (1), `--batch` (1), `--brief` (1), `--choose` (1), `--dry`, `--eye
 Access: HEADLESS. Arguments besides flags: 5.
 
 ```
-raea make check [FILE...] [--at edit|render|publish|done] [--only ID,...] [--manifest M] [--json]   (every rule the job is held to at that moment: brief.ts's `make` contract, its packs and its own checks; with no contract, the floor; review/make.json; exit 1 on an error. The hook runs it at every save (edit) and stop (done), a render at its end, raea cloud at publish)
-raea make look FILE   (FILE's contact sheet beside it, to look at every frame)
-raea make seen FILE "what you see and would change" [--surprise "SECONDS s: what it is"]   (what was seen of FILE as it is now)
+raea goal check [FILE...] [--at edit|render|publish|done] [--only ID,...] [--manifest M] [--json]   (every rule the job is held to at that moment: brief.ts's `make` contract, its packs and its own checks; with no contract, the floor; review/goal.json; exit 1 on an error. The hook runs it at every save (edit) and stop (done), a render at its end, raea cloud at publish)
+raea goal seen FILE   (FILE's contact sheet beside it, to look at every frame)
+raea goal seen FILE "what you see and would change" [--surprise "SECONDS s: what it is"]   (what was seen of FILE as it is now)
 raea make place FILE [--at S[,S...]] [--box WxH]   (the clearest places in a shot for a text box that size, in a 1080-wide frame)
-raea make gates [DIR] --json   (a scene, kit or shot job's record and critic gates, as raea/make's packs read them)
-raea make judge [--by claude|kimi]   (a goal's `says` rules judged by a fresh critic that only reads; review/goal.judge.json)
-raea make plan [DIR] [--no-review]   (the plan stop: review/plan/floor-plan.png, a grey-box blockout from the entrance and its review sheets, comparison.png beside reference 0)
+raea goal gates [DIR] --json   (a scene, kit or shot job's record and critic gates, as raea/goal's packs read them)
+raea goal judge [--by claude|kimi]   (a goal's `says` rules judged by a fresh critic that only reads; review/judge/NAME.json)
+raea make blockout [DIR] [--no-review]   (the plan stop: review/plan/floor-plan.png, a grey-box blockout from the entrance and its review sheets, comparison.png beside reference 0)
 raea make refs [DIR] [--only ID,...] [--model M] [--dry]   (a kit: every object's reference from the style images, in the plan's style, then review/refs.png; --dry quotes it)
 raea make sheet refs [DIR]   (review/refs.png again: the style images, then every reference)
 raea make gen [DIR] [--only ID,...] [--tripo M] [--meshy M] [--dry]   (each reference to both generators, Tripo H3.1 and Meshy on fal: out/kit/gen/ID/)
@@ -546,43 +546,43 @@ raea export xml EDIT.tsx [--composition ID] [-o DIR] [--name NAME] [--alpha-code
 
 Flags: `--alpha-codec` (1), `--composition` (1), `--name` (1), `--no-register`, `-o` (1).
 
-## raea physics
+## raea make physics
 
-Access: HEADLESS. Its arguments go to a parser of its own: `raea physics` alone lists them.
+Access: HEADLESS. Its arguments go to a parser of its own: `raea make physics` alone lists them.
 
 ```
-raea physics bake REQUEST.json [-o OUT.json] | physics goo SPEC.json | physics part SRC.glb NODE...   (the bakes <Physics> and <Goo> make)
+raea make physics bake REQUEST.json [-o OUT.json] | physics goo SPEC.json | physics part SRC.glb NODE...   (the bakes <Physics> and <Goo> make)
 ```
 
 Flags: `-o` (1).
 
-## raea bake
+## raea make bake
 
 Access: HEADLESS. Arguments besides flags: 2.
 
 ```
-raea bake light EDIT.tsx [--composition ID] [--samples N] | raea bake light --compare DIR [--sets FILE] [--set NAME] [--samples N] [--fresh]   (bounce light baked into lightmaps on raea's ray tracer; --compare measures the test set against Cycles' bake and still, docs/bake.feature)
+raea make bake light EDIT.tsx [--composition ID] [--samples N] | raea make bake light --compare DIR [--sets FILE] [--set NAME] [--samples N] [--fresh]   (bounce light baked into lightmaps on raea's ray tracer; --compare measures the test set against Cycles' bake and still, docs/bake.feature)
 ```
 
 Flags: `--compare` (1), `--composition` (1), `--fresh`, `--samples` (1), `--set` (1), `--sets` (1).
 
-## raea wear
+## raea make wear
 
 Access: HEADLESS. Arguments besides flags: 2.
 
 ```
-raea wear bake REQUEST.json [-o OUT.json]   (a .glb's weathering causes for raea/wear: the model with a second UV set and its cause maps, made once in the asset store)
+raea make wear bake REQUEST.json [-o OUT.json]   (a .glb's weathering causes for raea/wear: the model with a second UV set and its cause maps, made once in the asset store)
 ```
 
 Flags: `-o` (1).
 
-## raea splat
+## raea make splat
 
 Access: HEADLESS. Arguments besides flags: 2.
 
 ```
-raea splat train VIDEO|IMAGE_DIR -o OUT.ply [--frames 150] [--steps 20000] [--max-res 1600] [--from S] [--seconds N] [--max-splats 2000000] [--matte none|black] [--match sequential|exhaustive] [--credit TEXT] [--license TEXT] [--dir EDIT_DIR]
-raea splat setup   (footage trained into a Gaussian splat for <Splat>; setup installs its tools)
+raea make splat train VIDEO|IMAGE_DIR -o OUT.ply [--frames 150] [--steps 20000] [--max-res 1600] [--from S] [--seconds N] [--max-splats 2000000] [--matte none|black] [--match sequential|exhaustive] [--credit TEXT] [--license TEXT] [--dir EDIT_DIR]
+raea make splat setup   (footage trained into a Gaussian splat for <Splat>; setup installs its tools)
 ```
 
 Flags: `--credit` (1), `--dir` (1), `--frames` (1), `--from` (1), `--license` (1), `--match` (1), `--matte` (1), `--max-res` (1), `--max-splats` (1), `--seconds` (1), `--steps` (1), `-o` (1).

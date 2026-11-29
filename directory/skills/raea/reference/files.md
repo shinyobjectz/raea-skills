@@ -156,8 +156,8 @@ sections?: Array<Section>, deliver?: Array<Deliverable>, references?: Array<Refe
  */
 story?: unknown, 
 /**
- * a scene, kit or shot made to a frozen plan and held to the review loop (docs/make.feature): `scene()`, `kit()`
- * or `shot()` from "raea/brief"; `raea make check` decides when it's done
+ * a scene, kit or shot made to a frozen plan and held to the review loop (docs/goal.feature): `scene()`, `kit()`
+ * or `shot()` from "raea/brief"; `raea goal check` decides when it's done
  */
 make?: Make, };
 export type Section = { heading: string, text: string, };
@@ -526,7 +526,7 @@ timeout?: number,
  */
 file?: string, 
 /**
- * words that must be true of the work, judged by a fresh critic (`raea make judge`), never by the agent that did it
+ * words that must be true of the work, judged by a fresh critic (`raea goal judge`), never by the agent that did it
  */
 says?: string, };
 ```

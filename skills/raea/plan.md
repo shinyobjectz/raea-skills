@@ -1,13 +1,13 @@
-# Planning and tasks: the project's plan.ts
+# Planning and tasks: the brief's plan
 
-Every raea project keeps its work in one file, `plan.ts` at the top of its folder, beside `brief.ts`. It is plain data
-in TypeScript, `export default plan({ tasks })`, and it is the to-do list the person sees in the raea app. It is the
-only list: the brief says what to make and holds no tasks, and a message from the person isn't a task until you plan
-one. You keep it: plan in it before work of more than one step, put on each task the feed item it waits on, close it
-with what you made, and add what you find left to do. Do this whether or not the person ever opens it; a plan nobody
-maintains is a blank list, and a blank list tells them nothing about where their project stands.
+Every raea project keeps its work in one place: the `plan` of its `brief.ts`, written there or in a `plan.ts` the brief
+imports. It is plain data in TypeScript, `plan({ tasks })` from "raea/task" (also handed on by "raea/brief"), and it is
+the to-do list the person sees in the raea app. It is the only list, and a message from the person isn't a task until
+you plan one. You keep it: plan in it before work of more than one step, put on each task the feed item it waits on,
+close it with what you made, and add what you find left to do. Do this whether or not the person ever opens it; a plan
+nobody maintains is a blank list, and a blank list tells them nothing about where their project stands.
 
-The plan holds tasks, not rules. What the work must pass is the brief's `make` contract, checked by `raea make check`
+The plan holds tasks, not rules. What the work must pass is the brief's `goal`, checked by `raea goal check`
 ([SKILL.md](SKILL.md)); never copy a rule into the plan as a task. An object's build plan (the parts a procedural
 object is checked against) is `NAME.parts.ts`, not this.
 
@@ -16,14 +16,19 @@ object is checked against) is `NAME.parts.ts`, not this.
 - In the raea app (it launched you): the plan tools, `plan_read`, `plan_add`, `plan_update` and `plan_close`
   ([reference/feed.md](reference/feed.md)). Each turn's prompt also carries `raea://plan/<project>`: the open tasks by
   id. Use the tools rather than writing the file yourself, so the person's list changes at once.
-- Anywhere else (a terminal in the project's folder, a headless run): open `plan.ts` and edit the data. Keep every
-  `id` as it is, and give a new task one (`t-` and eight lowercase letters and digits; the app gives one to a task that
-  has none the next time an agent reads the plan). The app reads the file again while the person's to-do list is open
-  and before each of its agents' turns, so they see your changes. With no `plan.ts` yet, start one like the example
-  below.
-- The file is read as data, never run: plain objects, arrays, strings, numbers, `true`, `false` and `null` only. No
-  variables, calls, spreads or `${}` in a string. A plan raea can't read is refused, naming its line and column, and
-  nothing is written over it.
+- Anywhere else (a terminal in the project's folder, a headless run, a raea cloud box): `raea goal tasks` lists the
+  open tasks by id (`--json` the whole plan), and `raea goal tasks --apply EDITS.json` (or `-` for stdin) applies
+  edits by id, the same edits the plan tools make: `[{ "op": "state", "ref": "t-k3x9q2ab", "state": "done" }, { "op":
+  "add", "title": "Grade the hall", "under": "Look" }]`. It reads the plan by running the brief, and writes each edit
+  back into the literal that holds it, keeping every other value and comment. The app reads it again while the
+  person's to-do list is open and before each of its agents' turns, so they see your changes.
+- A project with no plan gets one on the first edit: `plan.ts`, imported by brief.ts and given to the brief as `plan`.
+  You may write it inline in brief.ts instead, or split it across modules the brief imports; every one of them must be
+  reached from brief.ts, as every raea file must.
+- Write tasks as plain values: objects, arrays, strings, numbers, `true`, `false` and `null`. A task built by code (a
+  `.map`, a spread, a variable) can be read but not edited, and `raea goal tasks --apply` refuses it, naming its file
+  and line. Keep every `id` as it is, and give a new task one (`t-` and eight lowercase letters and digits); an edit
+  gives one to a task that has none.
 - Find the folder with `raea project --json` (SKILL.md section 0).
 
 ## What a plan looks like
@@ -97,7 +102,7 @@ list they act on. Plan before you make anything that takes more than one step, a
   before you touch anything. See the next section.
 - **At the start of a project**: its stages (Look, Script, Make, Sound, Deliver, or what fits), with the first few
   tasks under each. A long plan nobody will reach is noise: plan the next stretch in detail and the rest as stages.
-- **When you find more to do** (a fix `raea make check` names, a shot you need, a question for the person): add it
+- **When you find more to do** (a fix `raea goal check` names, a shot you need, a question for the person): add it
   where it belongs, instead of keeping it in your head or in a chat message.
 
 ## Notes from the person: plan them first
@@ -167,7 +172,7 @@ refused, not made into a stage. Each answer lists the open tasks again, with the
 
 The to-do list in the app (the checkbox in a feed's header, and the Inbox's for every project) is this file: one line
 a task with its checkbox, its words and who has it; subtasks under their parents; done tasks folded under a count.
-They add, tick, reword, reorder and remove tasks there, and those are edits to `plan.ts` too, so read the plan before
+They add, tick, reword, reorder and remove tasks there, and those are edits to the brief's plan too, so read the plan before
 you change it rather than trusting what you read earlier. A round of notes sent on an item shows as one line ("6
 notes on “Head v5”") until you plan it; then your tasks stand in its place. The notes themselves you mark with
 `comment_task` ([collaborate.md](collaborate.md)).
@@ -208,8 +213,8 @@ defineKeywords({ name: "shots", words: "SHOT LIT GRADED | APPROVED" })
 defineProperty({ key: "SHOT", about: "the shot's number", check: (v) => (/^\d+[a-z]?$/.test(v) ? undefined : "a shot number, like 12 or 12a") })
 definePlanKind({ name: "shot", keywords: "shots", props: ["SHOT"], defaults: { tags: ["shot"] } })
 
-const plan = readPlan(text)                       // every entry, every task; a plan it can't read has its `problem`
-const { text: next } = applyEdits(text, [         // edits by id; every value it didn't touch is kept
+const plan = readPlan(file)                       // a plan's value (the brief's `plan`): every entry, every task
+const { file: next } = applyEdits(file, [         // edits by id; every value it didn't touch is kept
   { op: "add", title: "Shot 12: the door", kind: "shot", props: { SHOT: "12" }, under: "Look" },
   { op: "state", ref: "t-k3x9q2ab", state: "done", item: "i-door-3" },
 ])
@@ -221,4 +226,5 @@ statusFor(plan, "linear", "DONE")                 // "Done": the status a keywor
 
 A word of a plugin's sequence written into a plan adds that sequence to the file's `keywords`. `board`, `agenda` and
 `outline` are views of a plan; `defineView` adds one, and `useView(plan, name)` builds it in React. `answerPlanTool`
-answers the four plan tools on any text, for a host of your own.
+answers the four plan tools on any plan, for a host of your own; `writeBack` (with `planSpan`) writes a changed plan
+into the TypeScript that holds it, as `raea goal tasks --apply` does.

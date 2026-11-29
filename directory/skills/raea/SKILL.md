@@ -42,12 +42,20 @@ go wrong by starting to make things first and finding a home for them later, or 
    `cd` into the project's folder and read its context (section 3). Everything you make goes in it: compositions in
    `compositions/`, footage and media in `assets/`, renders in `out/`. Never in the home folder, the Desktop, a temp
    folder or wherever the shell happened to start.
-5. **Plan before you make.** `plan.ts` beside the brief is the project's to-do list, the one the person
-   sees in the app. Read it, find the task this work is (or add it), and for work of more than one step write the
-   steps as tasks first. Notes from the person (a round of comments, a list of fixes) are planned first too: the work
+5. **Plan before you make.** The brief's `plan` is the project's to-do list, the one the person sees in the app
+   (written in brief.ts, or in a plan.ts it imports). `raea goal tasks` lists it; read it, find the task this work is
+   (or add it), and for work of more than one step write the steps as tasks first. Notes from the person (a round of comments, a list of fixes) are planned first too: the work
    they ask for as tasks in your own words, each linked to the notes it answers, never the notes pasted in. Keep it as
    you go: mark tasks as you start them, close them with what you made, add what's left. In the app, the plan tools;
-   anywhere else, the file's data by hand. [plan.md](plan.md) says how.
+   anywhere else, `raea goal tasks --apply`. [plan.md](plan.md) says how.
+6. **brief.ts is the root, and the goal is checked in code.** raea runs brief.ts, and every file you write with raea
+   (a composition, a component, a check, a script, a story) must be reached from it: imported by a file the brief
+   reaches, or named in it (a deliverable, a goal's composition, a rule). A file nothing reaches never runs, and
+   `raea goal check` says so. The brief's `goal` is what the work is held to: one goal (`cut()`, `shot()`, `kit()`,
+   `scene()`, `rules()`), or a list of them as a workflow's steps (each with its `name`, the `step` it serves and the
+   goals it comes `after`). Work, run `raea goal check`, fix what it names, until it says done; the Stop hook holds
+   you to it. `raea make` is the asset tools (clothes, motion, solid, wear, splat, bake, sounds, component); `raea
+   check`, `judge`, `ask` and `scene` measure; only `raea goal check` decides done.
 
 In the raea app, a chat opened from a project's feed is already in its workspace and project: work there. If the
 person's request turns out to be for another project partway through, stop, say so, and move to it before going on.
@@ -61,7 +69,7 @@ person's request turns out to be for another project partway through, stop, say 
   fontconfig (`apt install libasound2t64 libfontconfig1` on Ubuntu 24.04).
 - Another agent: `raea skills install --agent claude|codex|kimi|gemini` puts this skill where that agent reads skills.
   `--pin quieter` (any move) adds a `/quieter` that loads one move. It also adds raea's hooks to that agent (after a
-  composition is saved, `raea make check --at edit` runs and hands you what it finds; media opened in the Mac's viewer goes
+  composition is saved, `raea goal check --at edit` runs and hands you what it finds; media opened in the Mac's viewer goes
   to `raea show` instead, once) and the Blender MCP server; `--no-hooks` and `--no-mcp` leave them out. In Claude Code
   the skill and hooks also come as a plugin: `/plugin install raea --marketplace shinyobjectz/raea-skills`.
 - This file's front matter names the raea it shipped with (`version:`). If `raea --version` prints another, read
@@ -104,7 +112,7 @@ task needs.
 | generated images, video, sound or meshes | [gen.md](gen.md) |
 | the export, the share copy, platform specs, posting a deliverable | [delivery.md](delivery.md) |
 | working with the person in the raea app: the feed, rules, the editor, boards | [collaborate.md](collaborate.md) |
-| planning the work and keeping its tasks: the project's plan.ts, the person's to-do list | [plan.md](plan.md) |
+| planning the work and keeping its tasks: the brief's plan, the person's to-do list | [plan.md](plan.md) |
 | checking a cut against the person's taste and rules, reading their notes on a sound, or teaching their fingerprint | [fingerprint.md](fingerprint.md) |
 | a story as data: who wants what, what happens and why, each cut's beats, checked, sampled and scored before anything is drawn (raea/story) | [craft/story/router.md](craft/story/router.md) |
 
@@ -143,7 +151,7 @@ its client's board.
 - Run it once a session. If it refuses, say so in one line ("raea context failed: its message; reading the brief and
   taste directly") and read `brief.ts`, any `*.script.ts`, `~/.raea/taste/taste.ts` and the workspace's and the
   project's `taste.ts` yourself. A `CONTEXT_STALE` line means `raea doctor` finds files from another version: run `raea doctor --fix`.
-- With no request in hand, `raea next` lists the two or three useful next steps from the brief, the compositions,
+- With no request in hand, `raea goal next` lists the two or three useful next steps from the brief, the compositions,
   the renders and their checks. Offer them; never run one unasked.
 - Standing decisions are taste lines: the person's taste, the workspace's `taste.ts` and the project's `taste.ts` hold
   what holds for every piece (the delivery spec, the loudness, "always 9:16", "words never cover the action"). A line
@@ -159,7 +167,7 @@ its client's board.
   thing they should believe, or write your best guess and add its field to the brief's `assumed` list.
 - For a pitch, an explain or a story, plan first: write the deliverable's storyboard as `NAME.script.ts` beside the
   brief (`export default script({...})` from "raea/brief": scenes of beats, what's on screen and what each scene must
-  land; its fields are in reference/files.md), name it on the deliverable, and add its task to plan.ts with the
+  land; its fields are in reference/files.md), name it on the deliverable, and add its task to the brief's plan with the
   storyboard's feed item on it once posted ([plan.md](plan.md)): their approval closes it. `raea spec NAME.script.ts`
   checks it. Render nothing until the person approves it (PERSON).
 - Show a plan as what it will be, in this order: previz (a rough, fast raea render of the blocking, timing and
@@ -196,7 +204,7 @@ registerRoot(() => (
 
 Rules that keep renders right (`raea guide motion` has all ten, under "The core rules"; every file needs these):
 - **Components first.** List the components the piece needs (each object, surface, effect and card), look in
-  `raea component list` and the workspace's `shared/components/` before writing one, and write what's missing as a
+  `raea make component list` and the workspace's `shared/components/` before writing one, and write what's missing as a
   component with a fixture that renders it alone. The composition owns the camera, the look and the mix; a component
   owns only what it draws. [components.md](components.md) says how they fit together and where each kind is made.
 - **Frame-pure.** Everything that moves reads `useCurrentFrame()`; `useState`, `useEffect` and timers don't animate a
@@ -213,8 +221,8 @@ Rules that keep renders right (`raea guide motion` has all ten, under "The core 
   time cuts from its map, never a constant BPM. npm packages and React apps: `raea guide apps`.
 - Generated media: `raea guide gen` before the first `raea gen`.
 
-`raea make check piece.tsx --at edit` checks three stills' text (clipped, cramped, safe areas) in about a second: run
-it after each save when no hook does. Every render ends with `raea make check` on its export; look before you call
+`raea goal check piece.tsx --at edit` checks three stills' text (clipped, cramped, safe areas) in about a second: run
+it after each save when no hook does. Every render ends with `raea goal check` on its export; look before you call
 it done:
 
 ```sh

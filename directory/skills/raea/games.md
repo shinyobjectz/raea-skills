@@ -22,7 +22,7 @@ raea's craft guides (`raea guide NAME` prints the same text).
 - `raea play EDIT.tsx` (HEADLESS with `--offscreen`): the game live. `--input-script KEYS.json` plays it from a
   script, `--snapshot T FILE` writes a frame at T seconds, `--json FILE` its report (how fast it opened and ran).
 - `raea render EDIT.tsx --input I.json` renders a played run to video, the same frames as the play.
-- `raea physics bake|goo|part` bakes what `<Physics>` and `<Goo>` need.
+- `raea make physics bake|goo|part` bakes what `<Physics>` and `<Goo>` need.
 - `raea export-game EDIT.tsx -o OUT --target mac-app|mac-cli` makes the game a program of its own: a Mac app or a
   command, to hand to someone who doesn't have raea.
 - `raea playable GAME.tsx -o DIR` makes the game a playable ad: one page or ZIP for each ad network, under its 5 MB

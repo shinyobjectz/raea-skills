@@ -1,6 +1,6 @@
 """The sound of "Weight", built with no picture: a sampled piano played from a list of notes, one thud, one knock.
   python sound-from-notes.py   writes sound.wav (48 kHz stereo) and prints where the loud moments are
-Piano: Salamander Grand Piano V2 (CC-BY 3.0, Alexander Holm), fetched with `raea sounds get salamander/piano`."""
+Piano: Salamander Grand Piano V2 (CC-BY 3.0, Alexander Holm), fetched with `raea make sounds get salamander/piano`."""
 import subprocess, numpy as np, wave, sys
 SR, DUR = 48000, 14.6
 SAMPLES = {39: "Ds2", 45: "A2", 51: "Ds3", 57: "A3", 63: "Ds4", 69: "A4", 75: "Ds5", 81: "A5", 87: "Ds6"}
