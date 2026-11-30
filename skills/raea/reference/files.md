@@ -58,8 +58,8 @@ that moves each (when there is one) and the files that name them.
 | `~/.raea/ask` | `RAEA_ASK_DIR` | io/clef/src/cache.rs |
 | `~/.raea/avatars` | `RAEA_AVATARS` | apps/app/host/avatars.ts |
 | `~/.raea/bin` |  | io/assets/src/lib.rs, runtime/bundle/lib/src/lib.rs, runtime/page/src/faces.rs |
-| `~/.raea/cache` | `RAEA_CLOUD_MEDIA` | apps/app/host/cloud-media.ts, apps/app/host/emoji3d.ts, apps/app/host/take.ts |
-| `~/.raea/cache/cloud-media` |  | apps/app/host/cloud-media.ts |
+| `~/.raea/cache` | `RAEA_CLOUD_MEDIA` | apps/app/host/cloud-media.ts, apps/app/host/emoji3d.ts, apps/app/host/storage/usage.ts, apps/app/host/take.ts |
+| `~/.raea/cache/cloud-media` |  | apps/app/host/cloud-media.ts, apps/app/host/storage/usage.ts |
 | `~/.raea/cloud.json` | `RAEA_CLOUD_FILE` | apps/app/host/cloud.ts |
 | `~/.raea/env` | `RAEA_ENV_FILE` | apps/app/host/director.ts, apps/app/host/plugins.ts, engine/page/host/Cargo.toml, engine/page/host/src/main.rs, io/clef/src/route.rs, io/gen-core/src/fal.rs, io/gen-core/src/fish.rs, io/gen-core/src/made.rs, io/gen-core/src/modal.rs, io/gen-core/src/openrouter.rs, io/gen-core/src/replicate.rs, io/gen-core/src/tripo.rs, io/home/src/lib.rs |
 | `~/.raea/evals/skills` |  | apps/app/host/evals/skills.ts |
@@ -76,6 +76,7 @@ that moves each (when there is one) and the files that name them.
 | `~/.raea/library/granted.json` | `RAEA_LIBRARY_GRANTS` | apps/app/host/library/service.ts |
 | `~/.raea/library/hashes.json` | `RAEA_LIBRARY_STATE` | apps/app/host/library/scan.ts |
 | `~/.raea/library/requests.json` | `RAEA_LIBRARY_REQUESTS` | apps/app/host/library/service.ts |
+| `~/.raea/local-backup.json` | `RAEA_BACKUP_FILE` | apps/app/host/local-cloud/backup.ts |
 | `~/.raea/local-cloud` |  | apps/app/host/local-cloud/home.ts, apps/app/host/local-cloud/run.ts |
 | `~/.raea/logs/js-heap-` |  | runtime/jsengine/src/upkeep.rs |
 | `~/.raea/machine-id` |  | apps/app/host/machine.ts |
@@ -86,6 +87,8 @@ that moves each (when there is one) and the files that name them.
 | `~/.raea/npm/store` |  | io/npm/src/lib.rs, io/npm/src/store.rs |
 | `~/.raea/objects` |  | io/shell/src/fs/mod.rs |
 | `~/.raea/onboarding.json` | `RAEA_ONBOARDING_FILE` | apps/app/host/onboard-account.ts, apps/app/host/onboard.ts |
+| `~/.raea/out` |  | apps/app/host/plan.ts |
+| `~/.raea/plan.org.was` |  | apps/app/host/plan.ts |
 | `~/.raea/plugins` | `RAEA_PLUGINS` | apps/app/host/packages.ts, engine/bundle/src/edit.rs |
 | `~/.raea/plugins.json` | `RAEA_PLUGINS_FILE` | apps/app/host/plugins.ts |
 | `~/.raea/publish/drive.json` | `RAEA_DRIVE_PICKS` | apps/app/host/publish-source.ts |
@@ -156,10 +159,15 @@ sections?: Array<Section>, deliver?: Array<Deliverable>, references?: Array<Refe
  */
 story?: unknown, 
 /**
- * a scene, kit or shot made to a frozen plan and held to the review loop (docs/goal.feature): `scene()`, `kit()`
- * or `shot()` from "raea/brief"; `raea goal check` decides when it's done
+ * the project's tasks (raea/task `plan({...})`, docs/plan.feature): written inline or imported from a module, read
+ * from the brief's run by `raea goal tasks`; kept as written, raea/task reads it
  */
-make?: Make, };
+plan?: import("raea/task").PlanFile, 
+/**
+ * what the work is held to (docs/goal.feature): one goal, or several in order (a workflow inline), each a `cut()`,
+ * `shot()`, `kit()`, `scene()` or `rules()` from "raea/brief"; `raea goal check` decides when each is done
+ */
+goal?: Goals, };
 export type Section = { heading: string, text: string, };
 export type Deliverable = { name: string, 
 /**
@@ -288,7 +296,27 @@ material?: string, style?: string,
  * what a near crop of it must show
  */
 near?: string, };
-export type Make = { kind: MakeKind, 
+export type Goal = { kind: GoalKind, 
+/**
+ * how the plan, the report and other goals' `after` name it ([a-z0-9_]); the kind when left out
+ */
+name?: string, 
+/**
+ * the workflow step it serves, by the workflow's name for it (`edit`, `deliver`)
+ */
+step?: string, 
+/**
+ * the goals that must be done before this one starts, by name
+ */
+after?: Array<string>, 
+/**
+ * what the goal is, in the person's words
+ */
+aim?: string, 
+/**
+ * what must hold before the agent may stop, beside the kind's packs: each checked in code or by a fresh critic
+ */
+rules?: Array<GoalRule>, 
 /**
  * the pictures the job answers to (paths beside the brief): what is in it and where for a scene, the style for a kit
  */
@@ -300,7 +328,7 @@ style?: string,
 /**
  * by name, from the kind's set (DIALS); one left out is read from the references
  */
-dials?: { [key in string]: MakeDial }, objects?: Array<MakeObject>, shots?: Array<MakeShot>, 
+dials?: { [key in string]: GoalDial }, objects?: Array<GoalObject>, shots?: Array<GoalShot>, 
 /**
  * the compositions the job's checks hold (relative to the brief): each needs a clean render or check newer than it
  */
@@ -316,27 +344,33 @@ rounds?: number,
 /**
  * a cut job's contract: the brief as rules (cut.rs)
  */
-cut?: MakeCut, 
-/**
- * a goal job's contract: the goal and its rules (goal.rs)
- */
-goal?: MakeGoal, 
+cut?: CutGoal, 
 /**
  * what the job shows but never delivers, relative to the brief (pictures, render tests, examples): each a file or a
  * `dir/` (review/ and previews/ when left out). Deliverables are what it hands over; previews are how it got there
  */
-previews?: Array<string>, };
-export type MakeKind = "scene" | "kit" | "shot" | "cut" | "goal";
-export type MakeSource = "customer" | "reference";
-export type MakeDialValue = number | string;
-export type MakeDial = MakeDialValue | { value: MakeDialValue, source?: MakeSource, 
+previews?: Array<string>, 
+/**
+ * raea's packs switched by name over the kind's defaults (`{ surprise: true, place: false }`): which of
+ * raea/goal's rules hold this goal (docs/goal.feature)
+ */
+packs?: { [key in string]: boolean }, 
+/**
+ * the project's own checks (raea/check `check()`, imported into brief.ts), run by `raea goal check`; as data, only
+ * their declarations (id, text, over, at) reach Rust
+ */
+checks?: Array<unknown>, };
+export type GoalKind = "scene" | "kit" | "shot" | "cut" | "rules";
+export type GoalSource = "customer" | "reference";
+export type GoalDialValue = number | string;
+export type GoalDial = GoalDialValue | { value: GoalDialValue, source?: GoalSource, 
 /**
  * what the value meant for this job, in one line
  */
 means?: string, };
-export type MakeRoute = "solid" | "rule" | "gen" | "library" | "picture";
-export type MakeOrigin = "reference" | "invented";
-export type MakePick = { 
+export type GoalRoute = "solid" | "rule" | "gen" | "library" | "picture";
+export type GoalOrigin = "reference" | "invented";
+export type GoalPick = { 
 /**
  * "tripo-h31", "meshy", ...
  */
@@ -345,7 +379,7 @@ generator: string,
  * one line: why this one ("sharper dial numerals; Tripo fused the handset to the cradle")
  */
 why: string, };
-export type MakeObject = { 
+export type GoalObject = { 
 /**
  * snake_case, unique in the job
  */
@@ -361,11 +395,11 @@ dims?: [number, number, number],
 /**
  * largest extent in metres, for things that lie flat (tools, papers)
  */
-max?: number, route?: MakeRoute, 
+max?: number, route?: GoalRoute, 
 /**
  * one object, its condition and its materials; never a real brand
  */
-prompt?: string, source?: MakeOrigin, 
+prompt?: string, source?: GoalOrigin, 
 /**
  * where it is in reference 0: [x0, y0, x1, y1] in 0..1
  */
@@ -379,12 +413,12 @@ at?: [number, number, number], rot?: number, hero?: boolean,
  * 1 featured (under 50%), 2 dressing (under 20%), 3 background (under 8%: a grey box reads), 4 far (under 2%: a
  * silhouette). A render that shows it finer than this says so (`lod-closer`; `raea scene lod` lists every part)
  */
-lod?: number, pick?: MakePick, 
+lod?: number, pick?: GoalPick, 
 /**
  * what was fixed by script ("glass made transmissive, label kept opaque")
  */
 fixes?: Array<string>, };
-export type MakeShot = { 
+export type GoalShot = { 
 /**
  * [a-z0-9_]: the file it lands as (out/shots/<name>.png or .mp4)
  */
@@ -406,14 +440,15 @@ handheld?: string,
  */
 still?: boolean, 
 /**
- * the composition that renders it (relative to the brief): `raea make framing` and `lenschart` draw it
+ * the composition that renders it (relative to the brief): `raea make shots` draws its framing sheet and lens chart
  */
 composition?: string, 
 /**
  * its frame rate, for the frames `seconds` spans (30 when left out)
  */
 fps?: number, };
-export type MakeCut = { 
+export type Goals = Goal | Array<Goal>;
+export type CutGoal = { 
 /**
  * the brief as text, relative to brief.ts (`pdftotext -layout brief.pdf media/brief.txt`): every `from` is found in it
  */
@@ -421,7 +456,7 @@ brief: string,
 /**
  * how many cuts the brief asks for; fewer planned is held open until an answered `open` item about "count" says why
  */
-count?: MakeQuoted<number>, 
+count?: Quoted<number>, 
 /**
  * a cut's length when its own `seconds` says none: [least, most]
  */
@@ -429,33 +464,33 @@ seconds?: [number, number],
 /**
  * the formats every cut is delivered in when its own `formats` says none: "9:16", "16:9", "1:1", "4:5"
  */
-formats?: Array<string>, cuts?: Array<MakeCutPlan>, 
+formats?: Array<string>, cuts?: Array<CutPlan>, 
 /**
  * what is said or shown: in every cut unless `every: false` (then in one or more)
  */
-say?: Array<MakePhrase>, 
+say?: Array<Phrase>, 
 /**
  * what no cut says or shows: a banned claim, a word, a name
  */
-never?: Array<MakePhrase>, 
+never?: Array<Phrase>, 
 /**
  * the line every cut ends on, heard or on screen in its last `within` seconds
  */
-cta?: MakeCta, 
+cta?: Cta, 
 /**
  * the brief's open items ([TO CONFIRM]): each holds the job open until it has an answer
  */
-open?: Array<MakeOpen>, 
+open?: Array<CutOpen>, 
 /**
  * every face whole and every text big enough, by the frames check of each file (true when left out)
  */
 frames?: boolean, };
-export type MakeQuoted<T> = { value: T, 
+export type Quoted<T> = { value: T, 
 /**
  * the brief's own words, as they are in its text
  */
 from: string, };
-export type MakeCutPlan = { 
+export type CutPlan = { 
 /**
  * [a-z0-9_], unique: each format lands as out/cuts/<id>_<W>x<H>.mp4 ("a1_s1_9x16.mp4")
  */
@@ -471,8 +506,13 @@ hook?: string,
 /**
  * captions, hook (a text hook) or none
  */
-text?: string, formats?: Array<string>, seconds?: [number, number], };
-export type MakePhrase = { 
+text?: string, formats?: Array<string>, seconds?: [number, number], 
+/**
+ * the cut's beats in order (docs/goal.feature MK48): what each must make the viewer feel and understand, decided
+ * before the cut (Murch: emotion and story weigh most), and its pace
+ */
+beats?: Array<Beat>, };
+export type Phrase = { 
 /**
  * as it's said or shown; compared in lower case, by letters and digits ("24/7" and "24-7" are the same)
  */
@@ -481,7 +521,7 @@ text: string, from: string,
  * `say` only: false when one cut saying it is enough
  */
 every?: boolean, };
-export type MakeCta = { text: string, from: string, 
+export type Cta = { text: string, from: string, 
 /**
  * the other lines a brief rotates (two host lines, a paid take's): any one lands it, each found in the brief
  */
@@ -490,7 +530,7 @@ also?: Array<string>,
  * how near the end it must land, in seconds (8 when left out)
  */
 within?: number, };
-export type MakeOpen = { question: string, from: string, 
+export type CutOpen = { question: string, from: string, 
 /**
  * what it decides: "count", "cta", "offer", a cut's id...
  */
@@ -499,16 +539,7 @@ about?: string,
  * the person's answer, as they gave it, and who gave it: until then the job can't be done
  */
 answer?: string, by?: string, };
-export type MakeGoal = { 
-/**
- * the goal as the person said it
- */
-goal: string, 
-/**
- * what must hold before the agent may stop: every one, each checked in code or by a fresh critic
- */
-rules?: Array<MakeGoalRule>, };
-export type MakeGoalRule = { 
+export type GoalRule = { 
 /**
  * a short name: [a-z0-9_], how status, the critic and NOTES.md name it
  */

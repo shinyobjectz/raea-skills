@@ -98,7 +98,7 @@ a workshop an asset passes through on its way into `assets/` (or `media/`).
 | a Godot project's level, character or effect | a Godot project | Godot through `raea/godot` (`bevy/godot`) | its `.glb` export as a model, or its frames through `<GodotShot>` |
 | a surface: stone, steel, cloth, wear | its finish | `<StandardMaterial>`, texture sets, `raea/procmat`, decals, wear (`bevy/materials`) | a material component (below) |
 | an effect a material can't make: waves, a dissolve, a hologram | a shader | a `ShaderExtension` in WESL (`bevy/water` is the worked one) | a shader component (below) |
-| a look: grade, fog, bloom, a paint or toon style | the shot | `<Look>`, post components (`bevy/post`) | a look preset the composition places once per shot |
+| a look: how the piece is drawn (painted, drawn, pixel art, a tape) | the piece's brief and references | its own `<FramePass>` and surface shaders, with grade, fog and bloom (`bevy/looks`, `bevy/post`) | a look component the project writes once and every shot places |
 | behaviour in a game: input, a character controller, pathfinding | a Bevy plugin | the plugin catalog and its adapters (`3d/plugins`) | a component that declares the plugin and drives it |
 | an engine feature raea doesn't reach yet | Rust | the rows path (`3d/rows`), as an SDK gap with a roadmap task | a new raea make component in `raea/3d`, then wrapped like any other |
 
