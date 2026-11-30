@@ -27,7 +27,7 @@ fixed by a note that names a thing. Write components even for a one-off: the nex
 
 ## What a component is
 
-A raea component is a React function component that draws one thing from its props and the frame:
+A component is a React function component that draws one thing from its props and the frame:
 
 - **Frame-pure.** What it draws is a function of `useCurrentFrame()` and its props alone: no `Date`, no random number
   without a seed, no state carried from one frame to the next. A render in chunks, a still with `--at` and a live play
@@ -100,7 +100,7 @@ a workshop an asset passes through on its way into `assets/` (or `media/`).
 | an effect a material can't make: waves, a dissolve, a hologram | a shader | a `ShaderExtension` in WESL (`bevy/water` is the worked one) | a shader component (below) |
 | a look: grade, fog, bloom, a paint or toon style | the shot | `<Look>`, post components (`bevy/post`) | a look preset the composition places once per shot |
 | behaviour in a game: input, a character controller, pathfinding | a Bevy plugin | the plugin catalog and its adapters (`3d/plugins`) | a component that declares the plugin and drives it |
-| an engine feature raea doesn't reach yet | Rust | the rows path (`3d/rows`), as an SDK gap with a roadmap task | a new raea component in `raea/3d`, then wrapped like any other |
+| an engine feature raea doesn't reach yet | Rust | the rows path (`3d/rows`), as an SDK gap with a roadmap task | a new component in `raea/3d`, then wrapped like any other |
 
 ### Build it in Blender, then make it a component?
 
