@@ -107,7 +107,7 @@ with a capital, hooks with `use`. A component's props are in its file.
 
 ## `raea/post_process` (sdk/raea/src/post_process.ts)
 
-`AntiAliasing`, `Bloom`, `Compute`, `DepthOfField`, `Fisheye`, `FramePass`, `GRADES`, `Grade`, `LensDistortion`, `Look`, `MotionBlur`, `Outline`, `ToneMapping`, `defineLook`, `gradeLook`
+`AntiAliasing`, `Bloom`, `Compute`, `DepthOfField`, `Fisheye`, `FramePass`, `GRADES`, `Grade`, `LensDistortion`, `Look`, `MotionBlur`, `Outline`, `ToneMapping`, `gradeLook`
 
 ## `raea/random-colors` (sdk/raea/src/random-colors.ts)
 
