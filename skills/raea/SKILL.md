@@ -3,7 +3,7 @@ name: raea
 description: Make video, motion graphics, games and 3D scenes with raea, the Render Anything Engine, by writing React/TypeScript compositions with raea and rendering them on the GPU with the raea CLI (or playing games live). Use when the user names raea, or wants 3D scenes (Bevy materials, lights, physics, Gaussian splats), 3D placed into footage (matchmove), a playable game or a playable ad for AppLovin, Unity, Google, Meta or TikTok, footage cut by its words, cuts timed to a song's beat map, or foley and instruments made locally on the Mac. Also for writing or fixing 3D TSX (Camera3d, Mesh3d, lights, materials, glTF models, post effects, an ECS world), a 3D render or play that looks wrong, extending raea's Bevy SDK, rendered video, captions and motion graphics from code, and frames rendered headlessly.
 metadata:
   raea-tested-against: 0.1.0-rc1
-  raea-verbs: render play run check init cut song guide skill skills app workspace project spec doctor next library setup gen context brand scene splat blender
+  raea-verbs: render play run check init cut song guide skill skills app workspace project spec doctor goal make library setup gen context brand scene blender
 ---
 
 # raea
