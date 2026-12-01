@@ -36,5 +36,6 @@ All HEADLESS (reference/cli.md has every flag):
 
 `raea goal check` holds every cut: after each save (`--at edit`: text clipped, cramped, out of the safe areas), at
 every render's end (`--at render`: words heard whole, edit points in the pauses, lines even, faces and text), and
-before you show it (`--at publish`, with its contact sheet looked at: `raea goal seen`, then `raea goal seen`).
+before you show it (`--at publish`, with its contact sheet and its frames at full size looked at: `raea goal
+seen`, then `raea goal seen CUT "..." --look "..."`: the sheet for what happens, the frames for how it looks).
 Each finding says what to change ([motion/rendering.md](motion/rendering.md)).
