@@ -1,7 +1,7 @@
 {
   "name": "raea",
   "displayName": "raea",
-  "description": "Make video, motion graphics, games and 3D scenes with raea, the Render Anything Engine: the raea skill, the video-decompiler skill (a short product film made from a good film of its kind, by James Dimachkie), skills for Bevy 0.20 (by Chris Gliddon), Blender (by EL4CTEO) and three.js (from gamedev-skills), and hooks that run raea's quick check on a composition after it's saved and show media in the raea app instead of the Mac's viewer.",
+  "description": "Make video, motion graphics, games and 3D scenes with raea, the Render Anything Engine: the raea skill, the video-decompiler skill (a short product film made from a good film of its kind, by James Dimachkie), the swipe-graph skill (what a niche's posts or ads do, measured against their own accounts and mapped by format and style, headless on raea's content intelligence), skills for Bevy 0.20 (by Chris Gliddon), Blender (by EL4CTEO) and three.js (from gamedev-skills), and hooks that run raea's quick check on a composition after it's saved and show media in the raea app instead of the Mac's viewer.",
   "author": {
     "name": "raea",
     "url": "https://raea.io"
@@ -19,7 +19,8 @@
     "react",
     "typescript",
     "blender",
-    "threejs"
+    "threejs",
+    "swipe-file"
   ],
   "icon": "./icon.png",
   "documentationUrl": "https://raea.io/docs/",
@@ -29,6 +30,7 @@
   "skills": [
     "./raea",
     "./video-decompiler",
+    "./swipe-graph",
     "./bevy",
     "./blender",
     "./threejs"
