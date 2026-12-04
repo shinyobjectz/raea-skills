@@ -13,6 +13,8 @@
   word). Light the word being spoken in the accent, and let key words stay lit once said.
 - Fix names before they reach the screen. Speech to text mishears names, so map each wrong spelling to the
   spelling in BRAND.md and check every caption, card and end card against it (a floor defect).
+- Place captions inside a `<Region>` or a `<SafeArea>`, which keep out of the app's UI zones (`motion/placement`),
+  never at a fixed `top` and `left`/`right` on the frame itself.
 - Size captions at 60 px or more at 1080 wide (scale with the width), with at least 3:1 contrast against the pixels
   behind them. Keep them in one place unless a move means something, and keep them off cards, logos, burned-in text
   and the face (`motion/placement`).

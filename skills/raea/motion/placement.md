@@ -10,9 +10,12 @@
   - `full`: safe top to safe bottom;
   - `auto` (the default): the taller of top and bottom (top on a tie).
 
-  The safe top and bottom come from perception's `safe` area. Without one they are 0.08 H, and 0.80 H on a
-  portrait frame or 0.92 H on a landscape one. The box is inset across by `round(margin * width)` on each side
-  (margin 0.06 by default).
+  The safe top and bottom come from perception's `safe` area. Without one they are the edges of the app's UI zones
+  (`uiZones`, the floor's numbers: 220 px from the top and 420 from the bottom of a 1080 x 1920 frame). The box is
+  inset across by `round(margin * width)` (margin 0.06 by default), or by the UI zone on that side where it reaches
+  further in (140 px on the right of a 9:16 frame, for the like and share buttons). Give `platform="tiktok"`,
+  `"reels"` or `"shorts"` when the brief names one, and `keepOut={false}` only for a part placed in the UI zones on
+  purpose (then the bands are 0.08 H to 0.80 H, inset by the margin alone).
 - Lay the part out inside the Region with flexbox. The box has no display of its own, so give it
   `style={{display: "flex", flexDirection: "column", justifyContent: ...}}` and let the children size to it.
   `useRegion()` returns `{name, x, y, w, h}` inside it, in composition px, and the box carries `--region-width`,
@@ -23,10 +26,12 @@
   renders nothing, and its box records why in `data-refused` ("no room top: the face leaves 120 px"). Plan for
   that beat: use the other band, a full-frame card, or no part at all.
 - Keep text out of the platforms' UI zones for the shape you are making (floor). For 9:16 with the platform unknown
-  that is top 220, bottom 420, right 140 and left 60 px at 1080 wide. Perception's `safe` carries the vertical zones
-  when the renderer is given them (`--perception`); without it a Region falls back to 0.08 H and 0.80 H, which is
-  inside the 9:16 top zone, so supply `safe` for portrait pieces. Region's side inset is the same on both sides, so pass `margin={0.13}` (140 px) when a part
-  must clear the right-hand buttons.
+  that is top 220, bottom 420, right 140 and left 60 px at 1080 wide. A Region keeps out of them by default. Text
+  you place by hand (a hook card at `top: 240`, captions at a fixed `top`) goes inside `<SafeArea>`: a layer over
+  the frame inset by the zones, so `top`, `left`, `right` and `bottom` inside it are measured from the zones' edges,
+  not the frame's. `uiZones(width, height, {platform})` and `useUiZones()` give the numbers, and the layer carries
+  them as `--ui-top`, `--ui-right`, `--ui-bottom` and `--ui-left`. A caption row with `left: 50, right: 50` on the
+  frame itself runs 90 px into the right-hand buttons: round 22's most common floor error.
 - Use `proofBoxes({width, height, face, parts})` to check measured boxes yourself. It returns one sentence per
   problem and is empty when all is well: a part running off the frame, a part taller than its band, or a part
   covering more than 8% of the face's area. `raea check` holds the export to the face line too: given
@@ -46,6 +51,8 @@ Platform zones say where text can't go, not where it should go. Choosing the ban
 ## Common mistakes
 
 - Absolute pixel placement over footage of a person. Use a Region.
+- Text placed on the frame (straight under the root AbsoluteFill) with `left`, `right`, `top` or `bottom` in px. Put
+  it inside `<SafeArea>`, whose edges are the UI zones'.
 - Content taller than the band (three lines of 120 px type in a 300 px band). The proof faults it.
 - Ignoring `data-refused`: the part silently doesn't appear. Check the render at each part's frames.
 - Assuming `bottom` reaches the frame's edge. It stops at the safe bottom, above the platform's caption area.

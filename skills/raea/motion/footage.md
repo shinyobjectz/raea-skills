@@ -10,6 +10,16 @@
   into the take has `startFrom={12.4 * fps}` and, for a clip `dur` frames long, `endAt={startFrom + dur}`. The source
   time shown at the clip's frame `f` is `(startFrom + f * playbackRate) / fps`. `trimBefore` and `trimAfter` are other
   names for the same two props: use one name or the other, never both.
+- Clips placed straight in the edit's tree (a `<Video>` in its `<Sequence>` or `<Series.Sequence>`, under the root
+  `<AbsoluteFill>` or a `<Series>`) are moved off words for you. When a clip's in or out lands inside a word of its
+  take (its words beside it as TAKE.words.json, which `raea cut`, `raea words` and the goal check write), the clip
+  plays up to 0.4 s earlier or later in the take, in and out together, so its place and length in the edit stay.
+  Clips of one take that play on from each other (a take split only to change its framing) move together, so the take
+  plays on unbroken where they join. The render's log says each move ("raea: Video ... cut “word” ... the clip plays
+  80 ms later") and each end it couldn't clear, and the element carries `data-raea-snapped` (seconds). Cue captions
+  with `useWords()`/`word()` rather than from your own clip numbers, which don't follow a move. `snap={false}` keeps
+  a clip exactly where you put it; a Video inside a component of your own isn't reached by this, so give it
+  `snap` to move it on its own (it then doesn't know the clips it joins).
 - Frame a talking head on its face. `raea frame TAKE` says whether the take is a talking take (`<FaceFrame>`, from
   `raea make component add face-frame`) or a wide screen recording (`<ScreenFit>`). `<FaceFrame src={take} />` (or
   `<Video framing="face">`) has the engine find the face and keep the eyes 38% down the frame as the speaker moves; an
@@ -71,6 +81,8 @@ take the in- and out-points from the take's words (the gaps between them), not f
   stays where you put it while the speaker moves. Zoom a framed take with `punchIn`.
 - A zoom on every sentence. That is the template ad the floor refuses. Punch in where the line earns it.
 - Cutting on round seconds instead of word gaps.
+- Splitting one take into several clips only to reframe it, then fading each join: the take plays on, so give those
+  joins no fades (a fade there dips the words).
 - Leaving the clip's sound at unity under a loud bed. Balance it in `motion/sound`.
 
 ## Example: a talking head cut into three clips
