@@ -1,7 +1,9 @@
 // A swipe graph, drawn: the same map raea's app shows (formats down, styles across, each cell its posts and their
 // median result over its strongest covers; green works, red falls short; faint is too few to call; dashed is nobody
 // does this), the picks to try first, how usable the graph is, and a cell's posts beside the map, playable in the
-// platform's own player. One file, React only: a Claude artifact as it is, or a page (swipe artifact writes both).
+// platform's own player. A second view, By meaning, puts every read post on a plane by what it is in words (the two
+// widest directions of its reading), with posts added by hand marked: ours a square, found ones a ring; they're on the
+// map and never in a call. One file, React only: a Claude artifact as it is, or a page (swipe artifact writes both).
 // `swipe artifact` puts the graph's data where GRAPH is.
 import React, { useState } from "react"
 
@@ -10,6 +12,9 @@ const GRAPH = /*GRAPH*/ null
 const fmt = (n) => (n == null ? "" : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(n >= 1e4 ? 0 : 1)}K` : String(n))
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const PLATFORM = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", meta_ads: "Meta ads" }
+const originOf = (i) => (!i.added ? "pulled" : i.added.source === "ours" ? "ours" : "found")
+const ORIGIN = { ours: "Ours", found: "Found" }
+const HUES = ["#2f6fdf", "#d9480f", "#1f8a4c", "#9c36b5", "#c2255c", "#0c8599", "#e8a10b", "#5c5f66"]
 const STAGE = {
   seeding: ["Seeding", "Too little, or too lopsided, for anything it calls to mean much yet. Use its posts as examples."],
   usable: ["Usable", "Broad and deep enough that what it calls, or its saying nothing beats luck, can go in a brief."],
@@ -46,8 +51,9 @@ function Post({ g, i, noun }) {
         : playing && p.video ? <video className="sg-frame" src={p.video} controls autoPlay playsInline poster={i.cover ?? ""} />
         : <button type="button" className="sg-play" onClick={() => (p.frame || p.video ? setPlaying(true) : window.open(i.url, "_blank", "noopener"))} aria-label={`Play ${i.by}'s ${noun}`}><Cover i={i} big /><span className="sg-tri" aria-hidden="true" /></button>}
       <div className="sg-pt">
-        <b>{i.by}</b>
+        <b>{i.by}{i.added ? <span className={`sg-orig sg-o-${originOf(i)}`}>{ORIGIN[originOf(i)]}</span> : null}</b>
         <em className={ok ? "sg-ok" : ""}>{i.result.label}</em>
+        {i.added?.note ? <i>{i.added.note}</i> : null}
         {i.metrics?.views ? <i>{fmt(i.metrics.views)} views</i> : null}
         {i.read?.hook ? <q>{i.read.hook}</q> : null}
         <p>{i.read?.summary || i.caption.slice(0, 160)}</p>
@@ -59,7 +65,8 @@ function Post({ g, i, noun }) {
 
 export default function SwipeGraph({ graph = GRAPH }) {
   const g = graph
-  const [open, setOpen] = useState(null) // { row, col }: a cell, or a whole format (col "") or style (row "")
+  const [open, setOpen] = useState(null) // { row, col }: a cell, or a whole format (col "") or style (row ""); { post }: one post on the map
+  const [view, setView] = useState("grid")
   if (!g) return <div className="sg"><style>{CSS}</style><p className="sg-none">No swipe graph here: run `swipe artifact GRAPH.json`.</p></div>
   const [F, S] = g.axes
   const m = g.map
@@ -76,6 +83,10 @@ export default function SwipeGraph({ graph = GRAPH }) {
 
   const h = g.health
   const [word, line] = h ? (STAGE[h.stage] ?? STAGE.seeding) : []
+  const added = g.items.filter((i) => i.added)
+  const ours = added.filter((i) => originOf(i) === "ours").length
+  const found = added.length - ours
+  const placed = g.items.filter((i) => Array.isArray(i.at))
 
   const Head = (
     <>
@@ -83,8 +94,13 @@ export default function SwipeGraph({ graph = GRAPH }) {
         <div className="sg-t">
           <span className="sg-kicker">Swipe graph</span>
           <h1>{g.title}</h1>
-          <p>{m ? `${plural(m.n, noun)} from ${plural(used.length, "account")}` : `${plural(g.items.length, noun)}, still being read`} · {g.kind === "ads" ? "each ad by how long it ran against its own brand's other ads" : "each post against its own account's usual, a week old or more"} · pulled {ago(pulledOf(g))}</p>
+          <p>{m ? `${plural(m.n, noun)} from ${plural(used.length, "account")}` : `${plural(g.items.length, noun)}, still being read`} · {g.kind === "ads" ? "each ad by how long it ran against its own brand's other ads" : "each post against its own account's usual, a week old or more"} · pulled {ago(pulledOf(g))}{added.length ? ` · ${[found ? `${found} found` : "", ours ? `${ours} of ours` : ""].filter(Boolean).join(" and ")} added by hand, not counted` : ""}</p>
         </div>
+        {placed.length ? (
+          <div className="sg-tabs" role="tablist">
+            {[["grid", "What works"], ["meaning", "By meaning"]].map(([v, t]) => <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? "sg-on" : ""} onClick={() => { setView(v); setOpen(null) }}>{t}</button>)}
+          </div>
+        ) : null}
       </header>
       <div className="sg-accts">
         {used.map((b) => <span key={b.id} className="sg-acct" title={[b.industry, b.about].filter(Boolean).join(" · ")}><b>{b.name}</b>{b.followers != null ? ` ${fmt(b.followers)}` : ""}<i>{PLATFORM[b.platform] ?? b.platform}{b.role ? ` · ${b.role}` : ""}</i></span>)}
@@ -163,8 +179,52 @@ export default function SwipeGraph({ graph = GRAPH }) {
     )
   })()
 
+  const Meaning = (() => {
+    if (!placed.length) return null
+    const W = 640, H = 420, P = 22
+    const fmts = F.labels.filter((l) => placed.some((i) => i.read?.labels[F.id] === l.id))
+    const hue = (i) => HUES[Math.max(0, fmts.findIndex((l) => l.id === i.read?.labels[F.id])) % HUES.length]
+    // posts read alike land on one spot: each is nudged a few pixels by its id (always the same way), so all show
+    const nudge = (id, k) => { let h = k * 7919; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h % 1000) / 1000) * 14 }
+    const xy = (i) => [P + ((i.at[0] + 1) / 2) * (W - 2 * P) + nudge(i.id, 1), P + ((1 - i.at[1]) / 2) * (H - 2 * P) + nudge(i.id, 2)]
+    const sel = open?.post
+    return (
+      <>
+        <div className="sg-mean">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${plural(placed.length, noun)} placed by what they are, in words`}>
+            {placed.filter((i) => !i.added).map((i) => { const [x, y] = xy(i); return <circle key={i.id} cx={x} cy={y} r={sel === i.id ? 7 : 5} fill={hue(i)} fillOpacity={sel && sel !== i.id ? 0.35 : 0.85} className="sg-dot" onClick={() => setOpen({ post: i.id })}><title>{`${i.by}: ${i.read?.summary ?? ""}`}</title></circle> })}
+            {placed.filter((i) => i.added).map((i) => { const [x, y] = xy(i); return originOf(i) === "ours"
+              ? <rect key={i.id} x={x - 6} y={y - 6} width={12} height={12} rx={2} fill="#18181a" stroke="#fff" strokeWidth={2} className="sg-dot" onClick={() => setOpen({ post: i.id })}><title>{`Ours: ${i.read?.summary ?? i.url}`}</title></rect>
+              : <circle key={i.id} cx={x} cy={y} r={6} fill="#fff" stroke={hue(i)} strokeWidth={2.5} className="sg-dot" onClick={() => setOpen({ post: i.id })}><title>{`Found: ${i.by}: ${i.read?.summary ?? ""}`}</title></circle> })}
+          </svg>
+        </div>
+        <p className="sg-key">{fmts.map((l, k) => <span key={l.id} className="sg-kf"><span className="sg-k" style={{ background: HUES[k % HUES.length], borderRadius: 99 }} />{l.name}</span>)}{ours ? <span className="sg-kf"><span className="sg-k" style={{ background: "#18181a" }} />Ours</span> : null}{found ? <span className="sg-kf"><span className="sg-k" style={{ boxShadow: "inset 0 0 0 2px #6b6b72", borderRadius: 99 }} />Found</span> : null}</p>
+        <p className="sg-key">Near means alike in what it is (its labels, hook and summary in words), whoever made it and however it did. It says nothing about what works: that's the other view. {added.length ? "Posts added by hand are placed here and never counted." : ""}</p>
+      </>
+    )
+  })()
+
   let Side = null
-  if (open) {
+  if (open?.post) {
+    const i = item.get(open.post)
+    const near = (i?.near ?? []).map((id) => item.get(id)).filter(Boolean)
+    Side = !i ? null : (
+      <section className="sg-side" aria-label={i.by}>
+        <header>
+          <div>
+            <h2>{i.by}</h2>
+            <p>{[name(F, i.read?.labels[F.id]), name(S, i.read?.labels[S.id])].filter(Boolean).join(" · ")}{i.added ? ` · ${originOf(i) === "ours" ? "ours" : "found in the wild"}: not measured` : ""}</p>
+          </div>
+          <button type="button" className="sg-x" onClick={() => setOpen(null)} aria-label="Close">×</button>
+        </header>
+        <div className="sg-posts">
+          <Post g={g} i={i} noun={noun} />
+          {near.length ? <h3 className="sg-near">Nearest in what it is</h3> : null}
+          {near.map((x) => <Post key={x.id} g={g} i={x} noun={noun} />)}
+        </div>
+      </section>
+    )
+  } else if (open) {
     const x = groupOf(open.row, open.col)
     const p = x && m.picks.find((q) => (q.row ?? "") === open.row && (q.col ?? "") === open.col)
     const items = (x?.items?.length ? x.items : (p?.see ?? [])).map((id) => item.get(id)).filter(Boolean)
@@ -187,7 +247,7 @@ export default function SwipeGraph({ graph = GRAPH }) {
   return (
     <div className={`sg${open ? " sg-has-side" : ""}`} onKeyDown={(e) => e.key === "Escape" && setOpen(null)}>
       <style>{CSS}</style>
-      <div className="sg-main">{Head}{Picks}{Grid}</div>
+      <div className="sg-main">{Head}{view === "meaning" && Meaning ? Meaning : <>{Picks}{Grid}</>}</div>
       {Side}
     </div>
   )
@@ -272,6 +332,19 @@ li.ok .sg-ck { background:var(--ok); box-shadow:none; }
 .sg-k { display:inline-block; width:12px; height:12px; margin-left:10px; border-radius:3px; }
 .sg-k:first-child { margin-left:0; }
 .sg-none { margin:18px 0; font-size:13px; color:var(--ink-3); }
+.sg-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+.sg-tabs { flex:none; display:flex; gap:2px; padding:3px; border-radius:10px; background:var(--col); }
+.sg-tabs button { border:0; border-radius:8px; padding:5px 12px; background:none; font-size:13px; color:var(--ink-3); }
+.sg-tabs button.sg-on { background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.sg-mean { max-width:760px; border-radius:12px; background:var(--card); box-shadow:0 0 0 1px var(--line); }
+.sg-mean svg { display:block; width:100%; height:auto; }
+.sg-dot { cursor:pointer; }
+.sg-kf { display:inline-flex; align-items:center; gap:5px; margin-right:10px; }
+.sg-kf .sg-k { margin-left:0; }
+.sg-orig { display:inline-block; margin-left:6px; padding:0 6px; border-radius:99px; font:600 10.5px/16px var(--sans); vertical-align:1px; }
+.sg-o-ours { background:var(--ink); color:#fff; }
+.sg-o-found { box-shadow:inset 0 0 0 1px var(--line-2); color:var(--ink-2); }
+.sg-near { margin:6px 0 0; font:600 12px var(--sans); color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; }
 .sg-side { flex:none; width:400px; max-height:100vh; position:sticky; top:0; display:flex; flex-direction:column; background:var(--card); box-shadow:-1px 0 0 var(--line); }
 .sg-side > header { display:flex; justify-content:space-between; gap:10px; padding:18px 18px 12px; }
 .sg-side h2 { margin:0 0 2px; font:600 16px/1.25 var(--sans); }

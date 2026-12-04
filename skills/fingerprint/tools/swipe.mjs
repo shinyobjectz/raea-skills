@@ -12,11 +12,17 @@
 //   swipe label GRAPH.json READINGS.json|-             put the agent's readings on posts
 //   swipe map GRAPH.json                               the map, the calls and how usable it is (JSON summary)
 //   swipe posts GRAPH.json [--format F] [--style S] [--account A] [--n 8]   the posts behind a line of the map
+//   swipe add GRAPH.json URL --found|--ours [--maker M] [--format F --style S] [--hook H] [--summary S] [--note N]
+//        a post added by hand: someone else's found in the wild, or one of ours; on the map, never counted
+//   swipe remove GRAPH.json POST_ID                    take out a post added by hand
+//   swipe near GRAPH.json --post ID | --text "IDEA" [--n 8]  the read posts nearest a post or an idea, in words
 //   swipe artifact GRAPH.json [-o OUT] [--keep-covers]  OUT.jsx (React artifact) and OUT.html (a page to open)
+//   GRAPH.json may be a fingerprint (fingerprint new): --graph NAME picks its graph; pull makes one in it
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from "node:fs"
 import { dirname, join, resolve, basename } from "node:path"
 import { fileURLToPath } from "node:url"
 import * as core from "./core.mjs"
+import * as fp from "./fpcore.mjs"
 import { pull, login, transcript } from "./sources.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -28,16 +34,38 @@ const out = (x) => process.stdout.write(`${typeof x === "string" ? x : JSON.stri
 const say = (s) => process.stderr.write(`${s}\n`)
 const die = (s) => { say(`swipe: ${s}`); process.exit(1) }
 
-const load = (file) => core.parseGraph(readFileSync(file, "utf8"))
+// GRAPH.json is a graph of its own, or a fingerprint holding graphs (--graph picks one; pull adds one when it's new)
+const which = opt("--graph")
+let held = null // { f, at }: the fingerprint the graph is kept in, and where
+function load(file) {
+  const text = readFileSync(file, "utf8")
+  let j
+  try { j = JSON.parse(text) } catch { die(`${file} isn't JSON`) }
+  if (!fp.isFingerprint(j)) return core.parseGraph(text)
+  const f = fp.parseFingerprint(text)
+  const at = fp.graphAt(f, which)
+  held = { f, at }
+  if (at < 0) return null
+  return f.graphs[at]
+}
+const need = (file) => load(file) ?? die(held && which ? `no swipe graph "${which}" in this fingerprint: ${held.f.graphs.map((g) => `"${g.title}"`).join(", ") || "it has none yet (swipe pull makes one)"}` : `no swipe graph in ${file} yet: swipe pull makes one`)
 function save(file, g) {
   g.updated = Date.now()
+  let doc = g
+  if (held) {
+    if (held.at < 0) held.at = held.f.graphs.push(g) - 1
+    else held.f.graphs[held.at] = g
+    held.f.updated = g.updated
+    doc = held.f
+  }
   const tmp = `${file}.tmp`
-  writeFileSync(tmp, JSON.stringify(g))
+  writeFileSync(tmp, JSON.stringify(doc))
   renameSync(tmp, file)
 }
+const ownName = () => (held?.f.kind === "brand" ? (held.f.card?.name ?? held.f.name) : null)
 
 async function main() {
-  if (!cmd || cmd === "help" || cmd === "--help") return out(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 18).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"))
+  if (!cmd || cmd === "help" || cmd === "--help") { const ls = readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1); return out(ls.slice(0, ls.findIndex((l) => !l.startsWith("//"))).map((l) => l.replace(/^\/\/ ?/, "")).join("\n")) }
 
   if (cmd === "login") {
     const u = await login({ say })
@@ -57,6 +85,7 @@ async function main() {
       return { platform: m[1], handle: m[2], role: m[3] }
     })
     let g = existsSync(file) ? load(file) : null
+    if (!g && held && !title && which) die(`no swipe graph "${which}" in this fingerprint: give --name to make one`)
     if (!g) {
       if (!want.length) die("name the accounts to map: platform:handle ...")
       if (!title) die('a new graph needs --name "what it maps"')
@@ -88,7 +117,7 @@ async function main() {
     return out({ graph: g.title, file: resolve(file), kind: g.kind, lens: g.lens, accounts: g.brands.filter((b) => !b.flag).length, left_out: g.brands.filter((b) => b.flag).length, posts: g.items.length, unread: left, calls, next: left ? "swipe words (optional), then swipe todo / swipe label until nothing is unread" : "swipe map" })
   }
 
-  const g = load(file)
+  const g = need(file)
 
   if (cmd === "words") {
     const max = Number(opt("--max", "200"))
@@ -155,6 +184,7 @@ async function main() {
     g.map = core.buildMap(g)
     core.snapshot(g)
     g.health = core.health(g)
+    core.placeByWords(g)
     save(file, g)
     const left = core.unread(g).length
     return out({ ...core.summary(g), health: { stage: g.health.stage, next: g.health.next }, ...(left ? { unread: `${left} posts aren't labelled yet: the map is on the rest` } : {}) })
@@ -168,14 +198,46 @@ async function main() {
       .filter((i) => (!F || i.read.labels[g.axes[0].id] === F) && (!S || i.read.labels[g.axes[1].id] === S) && (!a || i.by.toLowerCase().includes(a.toLowerCase()) || i.brand.includes(a.toLowerCase())))
       .sort((x, y) => (y.result.score ?? 0) - (x.result.score ?? 0))
       .slice(0, n)
-    return out(items.map((i) => ({ url: i.url, by: i.by, result: i.result.label, ...(i.metrics.views ? { views: i.metrics.views } : {}), format: g.axes[0].labels.find((l) => l.id === i.read.labels[g.axes[0].id])?.name, style: g.axes[1].labels.find((l) => l.id === i.read.labels[g.axes[1].id])?.name, hook: i.read.hook, summary: i.read.summary })))
+    return out(items.map((i) => ({ url: i.url, by: i.by, ...(i.added ? { from: core.originOf(i) } : {}), result: i.result.label, ...(i.metrics.views ? { views: i.metrics.views } : {}), format: g.axes[0].labels.find((l) => l.id === i.read.labels[g.axes[0].id])?.name, style: g.axes[1].labels.find((l) => l.id === i.read.labels[g.axes[1].id])?.name, hook: i.read.hook, summary: i.read.summary })))
+  }
+
+  if (cmd === "add") {
+    const url = args.shift()
+    if (!url) die("add needs the post's link")
+    const ours = flag("--ours"), found = flag("--found") || flag("--wild")
+    if (ours === found) die("say where it came from: --found (someone else's, in the wild) or --ours (a concept we made)")
+    const p = { url, source: ours ? "ours" : "wild", maker: opt("--maker"), hook: opt("--hook"), summary: opt("--summary"), note: opt("--note"), format: opt("--format"), style: opt("--style") }
+    for (const a of g.axes) if (a.id !== "format" && a.id !== "style") p[a.id] = opt(`--${a.id}`)
+    // a graph read on other axes (game ads: idea, play) takes --format/--style as its first and second
+    if (g.axes[0].id !== "format") p[g.axes[0].id] ??= p.format
+    if (g.axes[1].id !== "style") p[g.axes[1].id] ??= p.style
+    let i
+    try { i = core.addItem(g, p, Date.now(), ownName()) } catch (e) { die(e.message) }
+    if (i.read) core.placeByWords(g)
+    save(file, g)
+    return out({ added: i.id, by: i.by, from: core.originOf(i), counted: false, ...(i.read ? { near: core.nearest(g, { post: i.id }, 3) } : { next: "unread: swipe todo / swipe label read it like any post, then swipe map places it" }) })
+  }
+
+  if (cmd === "remove") {
+    const id = args.shift() ?? die("remove needs a post id (swipe posts shows them)")
+    try { core.removeItem(g, id) } catch (e) { die(e.message) }
+    core.placeByWords(g)
+    save(file, g)
+    return out({ removed: id })
+  }
+
+  if (cmd === "near") {
+    const post = opt("--post"), text = opt("--text") ?? (args.length ? args.join(" ") : undefined), n = Number(opt("--n", "8"))
+    if (!post && !text) die('near needs --post ID or --text "an idea in words"')
+    try { return out({ near: post ?? text, posts: core.nearest(g, { post, text }, n), read_it_as: "near means alike in what it is (its labels, hook and summary in words), whoever made it and however it did: nothing about results" }) } catch (e) { die(e.message) }
   }
 
   if (cmd === "artifact") {
-    const base = (opt("-o") ?? opt("--out") ?? file.replace(/\.json$/, "")).replace(/\.(jsx|html)$/, "")
+    const base = (opt("-o") ?? opt("--out") ?? (held ? `${file.replace(/\.json$/, "")}-${core.slug(g.title)}` : file.replace(/\.json$/, ""))).replace(/\.(jsx|html)$/, "")
     const keep = flag("--keep-covers")
     g.map = core.buildMap(g)
     g.health = core.health(g)
+    core.placeByWords(g)
     // only what the page draws: no transcripts, no video links that expire
     const slim = { ...g, items: g.items.filter((i) => i.read).map(({ words, video, ...i }) => ({ ...i, ...(i.platform === "meta_ads" && video ? { video } : {}) })) }
     if (keep) {
