@@ -28,6 +28,8 @@ example
         .gitkeep
       compositions
         .gitkeep
+      controllers
+        .gitkeep
       out
         .gitkeep
       tsconfig.json
@@ -39,6 +41,8 @@ example
     components
       .gitkeep
     compositions
+      .gitkeep
+    controllers
       .gitkeep
   taste.ts
 ```
