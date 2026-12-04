@@ -51,11 +51,13 @@ go wrong by starting to make things first and finding a home for them later, or 
 6. **brief.ts is the root, and the goal is checked in code.** raea runs brief.ts, and every file you write with raea
    (a composition, a component, a check, a script, a story) must be reached from it: imported by a file the brief
    reaches, or named in it (a deliverable, a goal's composition, a rule). A file nothing reaches never runs, and
-   `raea goal check` says so. The brief's `goal` is what the work is held to: one goal (`cut()`, `shot()`, `kit()`,
+   `raea check` says so. The brief's `goal` holds only what the brief asks: one goal (`cut()`, `shot()`, `kit()`,
    `scene()`, `rules()`), or a list of them as a workflow's steps (each with its `name`, the `step` it serves and the
-   goals it comes `after`). Work, run `raea goal check`, fix what it names, until it says done; the Stop hook holds
-   you to it. `raea make` is the asset tools (clothes, motion, solid, wear, splat, bake, sounds, component); `raea
-   check`, `judge`, `ask` and `scene` measure; only `raea goal check` decides done.
+   goals it comes `after`). `raea check` is the one check (docs/check.feature): every render runs it on its export as
+   it ends and keeps what it found beside it (OUT.check.json); publishing, the Stop hook and `raea check --at done`
+   read that, and nothing runs it again. It finds real faults only, each ERROR with its fix; a warning is a note for
+   the person. Nothing else grades the work: how it should look and sound is this skill's and its guides', read
+   while you make it. `raea make` is the asset tools (clothes, motion, solid, wear, splat, bake, sounds, component).
 
 In the raea app, a chat opened from a project's feed is already in its workspace and project: work there. If the
 person's request turns out to be for another project partway through, stop, say so, and move to it before going on.
@@ -69,7 +71,7 @@ person's request turns out to be for another project partway through, stop, say 
   fontconfig (`apt install libasound2t64 libfontconfig1` on Ubuntu 24.04).
 - Another agent: `raea skills install --agent claude|codex|kimi|gemini` puts this skill where that agent reads skills.
   `--pin quieter` (any move) adds a `/quieter` that loads one move. It also adds raea's hooks to that agent (after a
-  composition is saved, `raea goal check --at edit` runs and hands you what it finds; media opened in the Mac's viewer goes
+  turn ends, `raea check --at done` holds you once for an ERROR still standing; media opened in the Mac's viewer goes
   to `raea show` instead, once) and the Blender MCP server; `--no-hooks` and `--no-mcp` leave them out. In Claude Code
   the skill and hooks also come as a plugin: `/plugin install raea --marketplace shinyobjectz/raea-skills`.
 - This file's front matter names the raea it shipped with (`version:`). If `raea --version` prints another, read
@@ -222,15 +224,13 @@ Rules that keep renders right (`raea guide motion` has all ten, under "The core 
   time cuts from its map, never a constant BPM. npm packages and React apps: `raea guide apps`.
 - Generated media: `raea guide gen` before the first `raea gen`.
 
-`raea goal check piece.tsx --at edit` checks three stills' text (clipped, cramped, safe areas) in about a second: run
-it after each save when no hook does. Every render ends with `raea goal check` on its export; look before you call
-it done:
+Look at stills before a full render. Every render ends with `raea check` on its export, once:
 
 ```sh
 raea render piece.tsx --at 0,45,89 -o frames/                 # stills to look at: text fits, nothing overlaps
 raea render piece.tsx --alpha -o frames/                     # transparent PNGs, for an overlay in another editor
 raea render piece.tsx -o out/piece.mp4 --manifest out/render.json
-raea check out/piece.mp4 --manifest out/render.json --taste ~/.raea/taste/taste.ts -o out/piece.check.json   # P0-P3; exits 1 on a P0 or P1
+raea check out/piece.mp4                                     # what that render's check found, read back (exit 1 on an ERROR)
 raea findings --open                                          # what still stands, from every render and check so far
 ```
 
@@ -241,16 +241,11 @@ new and what it carries (and since which render). `--open` keeps only what stand
 you fix and after each render; say what it lists rather than "looks good". A render with an error exits 1; when the
 person accepts one, `raea render ... --despite CHECK "why"` lets it through, and findings lists what was let through.
 
-Before you post a cut, score it with the person's fingerprint, what raea has learned of their eye on this machine
-from their notes, marks and approvals: `raea fingerprint score out/piece.mp4` lists the moments it expects a note on,
-each named in the person's own words, beside raea check's findings. On a picture axis that has learned where, a moment
-also says where in the frame and, on a render with a layer pass, the layers there ("top right on Floor"): start the fix
-with that layer. Fix each gating moment, or say why you didn't, and
-score the fix against the cut before: `raea fingerprint score out/v2.mp4 --was out/v1.mp4` says whether each flag is
-fixed, still there, or looks disguised (nearer the axis's disguised defects than clean work, so the fix hid the defect
-rather than removing its cause); only a fixed flag is fixed. `raea fingerprint which out/piece.mp4` names the
-fingerprint that judges this piece (the project's, the workspace's, then the person's own) and why. Tell the person
-the axis and the moment, never a score. In the app, `rule_check` scores it and holds it to every rule in one call.
+The person's fingerprint is what raea has learned of their eye on this machine, from their notes, marks and
+approvals: context to read before you make the piece, not a grade after it. `raea fingerprint report` says what each
+axis has learned, in the person's own words; `raea fingerprint which out/piece.mp4` names the fingerprint for this
+piece (the project's, the workspace's, then the person's own) and why. `raea fingerprint score` is a report for the
+person when they ask for one, never a gate on your work.
 [fingerprint.md](fingerprint.md) has the rest: the person's rules, reading a note's box on the sound, teaching the
 fingerprint, and keeping one with a project.
 `raea fingerprint report` says what each axis has learned and what it can't judge yet. A fingerprint's axes are

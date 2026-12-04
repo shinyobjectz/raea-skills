@@ -17,37 +17,19 @@ only on the senses it has, and a whole piece's story or pace isn't judged at all
 frame; sound axes judge the whole sound in each moment. raea has no shipped axis for whether a sound is recorded or
 generated: never tell the person the fingerprint says a sound is real, or AI-made.
 
-## Before you post a cut — HEADLESS
+## Reading it before you make the piece — HEADLESS
 
 ```sh
-raea fingerprint which out/cut.mp4                 # which fingerprint judges this piece, and why
-raea fingerprint score out/cut.mp4                 # the moments it expects a note on, first
-raea fingerprint score out/v2.mp4 --was out/v1.mp4 # after a fix: each of v1's flags fixed, still there, or disguised
+raea fingerprint which out/cut.mp4   # which fingerprint is the person's eye for this piece, and why
+raea fingerprint report              # what each axis has learned, in the person's words, and what it can't judge yet
 ```
 
-- Score every cut before `feed_post` or `raea show`. Fix each moment that holds it back, or tell the person why you
-  didn't. Tell them the axis and the moment in their words, never a number.
-- A moment on a picture axis may say where in the frame and, on a render with a layer pass (`--layers`), the layers
-  there ("top right on Floor"): start the fix with that layer. `--sheet out.png` boxes it on the frames;
-  `--timeline` reads the piece second by second.
-- After a fix, score it `--was` the cut before. Only **fixed** counts. **Disguised** means the fix hid the defect
-  (a sharpen over a blur, a slow zoom over a freeze) instead of removing its cause: fix the cause.
-- An axis that **knows** can hold a post back until the person has looked; one that is **learning** only advises.
-  `raea fingerprint report` says which is which and what no axis can judge yet (whether a piece works as a whole,
-  story and pace across shots). Don't claim the fingerprint passed what it can't judge.
-- A script or a brief scores only on axes that read text, and raea's own axes read pictures and sound, so a script
-  scores only once the person has added a text axis.
+- The fingerprint is context: read what it has learned before you make the piece, and make it to that. It never
+  grades your work, and you don't score your own cut with it. `raea fingerprint score` is a report for the person,
+  when they ask for one.
 - A 3D shot: render it with `--layers` and `--aov -o out/shot.aov` beside it, run
-  `raea fingerprint things out/shot.mp4 --json > things.json`, then `raea check out/shot.mp4 --things things.json`
+  `raea fingerprint things out/shot.mp4 --json > things.json`, then `raea floor out/shot.mp4 --things things.json`
   for a thing floating or passing through another, the camera lurching mid-move, or an empty frame.
-- A question about the picture and sound that nothing measures ("Does the music fight the voice?"): ask clef-omni
-  before you open frames. `raea ask out/cut.mp4 "QUESTION"` (or `--set av`, `--set rubric`, `--set defects`; `raea ask
-  list` names them) answers in words and a probability, and says what it looked at and what it cost, from the person's
-  plan or their own Cloudflare keys. `--dry` spends nothing. A script asks through `raea/ask` (`ask`, `askMany`), a
-  pipeline with `raea ask --batch FILE --json --gate`. Answers are advice until a question is calibrated on the
-  person's labels (`raea ask verdict`, `raea ask calibrate`); say so when you pass one on.
-- `raea fingerprint score out/cut.mp4 --ask flags` has clef-omni look again at just the moments the fingerprint flags
-  (`unsure` for the ones it's unsure of), and says beside each whether clef agrees.
 - References the person admires: `raea fingerprint profile REFS... --as NAME`, then `score --profile NAME` says which
   measures fall outside their ranges, where, and which way to move.
 
@@ -59,11 +41,9 @@ Their standing rules are taste files, nearest first: the project's own `taste.ts
 script in the project, a fingerprint axis, or nothing but an eye. The file's `about` export keeps these (raea reads
 only its default export).
 
-- In the app, `rules_read` lists every rule with the fingerprint that judges the project and its axes, and
-  `rule_check out/cut.mp4` holds a file to all of them before `feed_post`: measured rules through
-  `raea check --taste`, rules linked to an axis through `raea fingerprint score`, a script by running it, and the
-  rest by your own look, which you pass as `verdicts`. Say what broke and where. Headless, run
-  `raea check FILE --taste taste.ts` and the score yourself, and look at the rest.
+- In the app, `rules_read` lists every rule, and `rule_check out/cut.mp4` holds a file to the ones raea can measure
+  before `feed_post`: measured rules through raea's measures, a script by running it. A rule nothing measures is
+  yours to keep as you make the work, and the person's to review. Say what broke and where.
 - When the person states a preference for all the work from now, add it with `rule_add` (the project's rules, or the
   workspace's): one plain sentence, why, when it applies, and the axis when one guards against it. It waits in
   Fingerprint › Rules, where they keep, reword, move or drop it (PERSON).
