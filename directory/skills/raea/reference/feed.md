@@ -287,22 +287,6 @@ Tell raea about a bug you found in raea itself: a raea command that fails or han
 | `error` | optional | what it printed |
 | `dry_run` | optional | show what would be sent, and send nothing |
 
-## ask
-
-Access: HOST.
-
-Ask the decision model (clef-omni) about a render's, a sound's or a still's picture and sound before you open its frames: yes or no questions in your own words ("Does the music fight the voice?"), or raea's standard ones (set: rubric, av, defects, platform or decide; std: ids from `raea ask list`). Every question about one file goes in one call, and many cost about what one does. It's paid from the person's raea plan, else their own Cloudflare keys. Each answer comes back in words with its probability, and says whether it's a finding (a calibrated question) or advice: look yourself at what it flags before you call it fixed or broken.
-
-| input | | |
-|---|---|---|
-| `file` | required | the file to ask about, absolute or in the project's folder |
-| `questions` | optional | yes or no questions in your own words, where yes means a problem |
-| `set` | optional | a standard set: rubric, av, defects, platform or decide |
-| `std` | optional | standard questions by id (raea ask list) |
-| `from` | optional | where to start looking, in seconds |
-| `to` | optional | where to stop looking, in seconds |
-| `with` | optional | files beside it, to pick between or compare (decide's questions) |
-
 ## storage_status
 
 Access: HOST.
@@ -375,12 +359,11 @@ Add a standing rule to the project's rules (or the workspace's house rules, leve
 
 Access: HOST.
 
-Hold a file (a render, a still, a sound, a game) to every rule that applies, before you post it: rules with a measured check run through raea check --taste, rules linked to a fingerprint axis through raea fingerprint score, rules with a script by running it, and the rest by your own eye, which you pass as verdicts after looking. Answers each rule held, broken (and where), flagged (the fingerprint points at moments it only advises on) or unchecked, with how it was checked, and a summary line the person sees in the chat. Never a score: say what broke and where. Fix what's broken and check again before feed_post.
+Hold a file (a render, a still, a sound, a game) to every rule raea can measure, before you post it: rules with a measured check through raea's measures, rules with a script by running it. A rule nothing measures is yours to keep to as you make the work, and the person's to review: it's answered unchecked, never graded. Answers each rule held, broken (and where) or unchecked, and a summary line the person sees in the chat. Fix what's broken, then feed_post.
 
 | input | | |
 |---|---|---|
 | `file` | required | the file to check, absolute or in the project's folder |
-| `verdicts` | optional | your own look at rules nothing measures: each { text (the rule's words, as rules_read gives them), held (true or false), at (a moment, 0:06), how (one line on what you looked at) } |
 
 ## project_collaborators
 

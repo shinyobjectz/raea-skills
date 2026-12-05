@@ -16,8 +16,9 @@ Before you say a piece is done, every line here is true of the last render, not 
 - **Text stays out of the app's buttons.** In a vertical frame with the platform unknown, keep the top 220 px, the
   bottom 420, the right 140 and the left 60 clear (TikTok: top 108, bottom 320, right 120; Reels: top 210, bottom 310,
   right 84; Shorts: top 120, bottom 300, right 96). A 4:5 feed frame needs top 110, bottom 170, sides 60; a 1:1 frame
-  top 70, bottom 120, sides 60; 16:9 top and bottom 120, sides 60. These zones are only where text can't go. Where it
-  should go is a design choice.
+  top 70, bottom 120, sides 60; 16:9 top and bottom 120, sides 60. The right zone is the app's buttons, which start 45%
+  down the frame: above them the right edge keeps the left's 60. `<Region>` and `<Captions>` place inside these zones.
+  These zones are only where text can't go. Where it should go is a design choice.
 - **Nothing flashes past the limit.** No more than three flashes in any one second over a sizable part of the frame
   (WCAG 2.3.1): past that, flashing can cause seizures. A strobe or a fast flicker needs slowing, shrinking or less contrast.
 - **Cues land on their words.** A cut, a move or a caption tied to speech starts on the word, timed from the
@@ -79,7 +80,7 @@ No reason makes these right:
 - **Invented facts.** No number, result, price, quote, customer or comparison that the brief, the person or the
   footage didn't give you. If the piece needs proof you don't have, make it without the proof and say what would help.
 - **Generated images or video.** Pictures come from real footage, stock in the project's media, or are built:
-  components, drawn shapes, 3D. Generated sound is allowed: TokenSynth instruments, SAO foley and Pocket TTS
-  narration (all local).
+  components, drawn shapes, 3D. Generated sound is allowed: the music bed from `raea gen music`, SAO foley and
+  Pocket TTS narration.
 - **Redrawn logos.** Use the real files.
 - **Calling it done without looking.** A render nobody looked at isn't finished.
