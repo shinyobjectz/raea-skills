@@ -613,7 +613,7 @@ timeout?: number,
  */
 file?: string, 
 /**
- * words that must be true of the work, judged by a fresh critic (`raea goal judge`), never by the agent that did it
+ * words the work should make true, which nothing checks (docs/check.feature): hold them with a `run` or `file` rule
  */
 says?: string, };
 ```
