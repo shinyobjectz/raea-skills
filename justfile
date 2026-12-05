@@ -47,7 +47,8 @@ fmt:
 # Everything CI runs
 ci: test check
     cargo fmt --all -- --check
-    bash scripts/directory-edition.sh --check || echo "warn: directory/ (the plugin directory's edition) is stale: run just directory"
+    # a stale edition is a second, older set of instructions: CI fails until `just directory` rebuilds it
+    bash scripts/directory-edition.sh --check || { echo "directory/ (the plugin directory's edition) is stale: run just directory"; exit 1; }
 
 # ── Skills ─────────────────────────────────────────────
 

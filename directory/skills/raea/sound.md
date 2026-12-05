@@ -8,7 +8,7 @@ files under `motion/` and `3d/` are copies of raea's craft guides (`raea guide N
 | You are... | Open |
 |---|---|
 | a voice, a bed, foley on beats, gains, fades, the music bus, the master | [motion/sound.md](motion/sound.md) |
-| writing music for picture with Tone.js (`raea/tone`): instruments, a bed cut on the bar | [motion/music.md](motion/music.md) |
+| music: one instrumental bed from `raea gen music`, ducked under the voice; a game's one-shots in Tone.js (`raea/tone`) | [motion/music.md](motion/music.md) |
 | generated sound and sample libraries, by import and by path | [motion/assets.md](motion/assets.md) |
 | cutting to a song's energy rather than a constant BPM | [motion/timing.md](motion/timing.md) ("Pacing cuts to a song's energy") |
 | a game's sound: one-shots on transitions, buses, a bed ducked under a voice | [3d/games.md](3d/games.md) (Sound), [motion/games.md](motion/games.md) |
