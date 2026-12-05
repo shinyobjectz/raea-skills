@@ -21,7 +21,7 @@ footage.md graphics.md sound.md 3d.md games.md apps.md gen.md delivery.md collab
                          one router per domain, written here
 motion.md, motion/       copies of raea's craft guides (sdk/guides/craft/motion)
 3d/                      copies of the Bevy guides (sdk/guides/craft/bevy), plus rows.md and plugins.md, written here
-craft/                   copies: ROUTER.md, floor.md, rubric.md, modes/, verbs/
+craft/                   copies of the craft guides (sdk/guides/craft): ROUTER.md, floor.md and its folders
 reference/               generated from raea's code: cli, feed, files, sdk, app
 ```
 
