@@ -76,7 +76,7 @@ that moves each (when there is one) and the files that name them.
 | `~/.raea/library/granted.json` | `RAEA_LIBRARY_GRANTS` | apps/app/host/library/service.ts |
 | `~/.raea/library/hashes.json` | `RAEA_LIBRARY_STATE` | apps/app/host/library/scan.ts |
 | `~/.raea/library/requests.json` | `RAEA_LIBRARY_REQUESTS` | apps/app/host/library/service.ts |
-| `~/.raea/local-cloud` |  | apps/app/host/local-cloud/home.ts, apps/app/host/local-cloud/run.ts |
+| `~/.raea/local-cloud` | `RAEA_LOCAL_CLOUD` | apps/app/host/local-cloud/run.ts, apps/app/host/local-cloud/serve.ts |
 | `~/.raea/logs/js-heap-` |  | runtime/jsengine/src/upkeep.rs |
 | `~/.raea/media` |  | apps/app/host/compositions.ts |
 | `~/.raea/models` | `RAEA_MODELS` | apps/app/host/library/embed.ts, apps/app/host/library/words.ts |
@@ -363,13 +363,7 @@ crop?: [number, number, number, number],
 /**
  * where it stands in a scene: metres, the floor's front-left corner at the origin, rot 0 = facing the entrance
  */
-at?: [number, number, number], rot?: number, hero?: boolean, 
-/**
- * how large it is planned to be seen, which is how much of it gets built: 0 the hero (half the frame or more),
- * 1 featured (under 50%), 2 dressing (under 20%), 3 background (under 8%: a grey box reads), 4 far (under 2%: a
- * silhouette). A render that shows it finer than this says so (`lod-closer`; `raea scene lod` lists every part)
- */
-lod?: number, pick?: MakePick, 
+at?: [number, number, number], rot?: number, hero?: boolean, pick?: MakePick, 
 /**
  * what was fixed by script ("glass made transmissive, label kept opaque")
  */

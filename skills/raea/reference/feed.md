@@ -10,13 +10,12 @@ With no page, use the CLI instead: `raea context .` for the brief and the taste,
 
 Access: PAGE.
 
-Post an item to the project's feed: a render to watch (.mp4), a still to look at (.png/.jpg) or a storyboard of stills (look with files, in order), audio to listen to (.wav/.mp3/.m4a), a game to play (its .tsx), a 3D scene to look around in (scene: a 3D composition's or component's .tsx, or a model; with files, a board of them: a storyboard's shots, a grid of props or characters. The person moves through each one live, pins comments to points in its space, and moves, draws and re-times parts in its code), a script to read (read: its NAME.script.ts, raea's Script, which the feed shows as a screenplay and as an A/V table; or a .md for prose), or an artifact (a React .tsx of your own that the person uses in the feed: a picker, a form, a tool. Its default export is the component; it imports react, @raea/app (its item, its result back to you, comments) and its own files, nothing else; Tailwind classes use the feed's tokens; saving the file updates it in place), or an item a plugin the person installed draws (type plugin, its JSON as the file). The person sees it in the feed and leaves notes on it; a new version of an item names the one it replaces.
+Post an item to the project's feed: a render to watch (.mp4), a still to look at (.png/.jpg) or a storyboard of stills (look with files, in order), audio to listen to (.wav/.mp3/.m4a), a game to play (its .tsx), a script to read (read: its NAME.script.ts, raea's Script, which the feed shows as a screenplay and as an A/V table; or a .md for prose), or an artifact (a React .tsx of your own that the person uses in the feed: a picker, a form, a tool. Its default export is the component; it imports react, @raea/app (its item, its result back to you, comments) and its own files, nothing else; Tailwind classes use the feed's tokens; saving the file updates it in place), or an item a plugin the person installed draws (type plugin, its JSON as the file). The person sees it in the feed and leaves notes on it; a new version of an item names the one it replaces.
 
 | input | | |
 |---|---|---|
-| `type` | required | watch, look, listen, play, scene, read, artifact or plugin |
-| `files` | optional | look: a storyboard's frames after the first (file), absolute paths, in order; the person sees them side by side. scene: the other scenes, props or characters after the first, in order |
-| `names` | optional | scene: what each entry is called on the board, in the files' order (file first); left out, each takes its file's name |
+| `type` | required | watch, look, listen, play, read, artifact or plugin |
+| `files` | optional | look: a storyboard's frames after the first (file), absolute paths, in order; the person sees them side by side |
 | `plugin` | optional | plugin: the installed plugin and its item view, as "@you/raea-moodboard#moodboard"; the file is the JSON that view reads |
 | `ask` | optional | artifact: one line on what you want from the person, shown on its card |
 | `title` | required | what the person sees on the card |
@@ -25,11 +24,9 @@ Post an item to the project's feed: a render to watch (.mp4), a still to look at
 | `changed` | optional | with replaces: one short line on what this version changed ("title bigger, cut the second shot"); the card shows it beside the new picture |
 | `answers` | optional | with replaces: the ids of the person's comments on that item this version settles; each shows done, linked to this version |
 | `export` | optional | true when this is a deliverable (an export for the client or a platform): it shows under Exports in the project's Table |
-| `final` | optional | true when this version is ready to share with reviewers, as you'd send it: it's tagged final and offered first when the person makes a review link. Say so only when it is, after the person's notes on it are settled |
 | `tags` | optional | tags; key:value tags (platform:tiktok, aspect:9x16, cut:15s, market:uk) become the Table's columns, so use the same keys across a project's exports |
 | `uses` | optional | the library files it was made from (footage, stills, music) |
 | `controls` | optional | play: the game's controls |
-| `labels` | optional | what each part of it is, shown as tags beside the picture that point at their place on hover: when one still holds several things (a contact sheet, a side by side, before and after, a grid of props), label each instead of naming them by position in the title. A few words each, a detail paragraph only when a tag isn't enough. Places are fractions of the picture, 0-1 from its top left |
 
 ## feed_propose
 
@@ -61,7 +58,7 @@ Mark the person's comments on an item as you work them: each edit comment they s
 
 Access: PAGE.
 
-Set the tags of an item already in the project's feed (feed_items lists them with their tags), to give the project's Table its structure: key:value tags (platform:tiktok, aspect:9x16) are its columns, the tag export makes the item a deliverable, and the tag final says this version is ready to share (it's offered first for a review link; put it on the newest version only, once it is). Replaces the item's own tags.
+Set the tags of an item already in the project's feed (feed_items lists them with their tags), to give the project's Table its structure: key:value tags (platform:tiktok, aspect:9x16) are its columns, and the tag export makes the item a deliverable. Replaces the item's own tags.
 
 | input | | |
 |---|---|---|
@@ -72,53 +69,9 @@ Set the tags of an item already in the project's feed (feed_items lists them wit
 
 Access: PAGE.
 
-Read the project's brief as it stands now, as brief.ts (`export default brief({...})` from "raea/brief"): what to make, for whom, the one thing to believe and its deliverables. Its tasks are the plan's: plan_read.
+Read the project's brief as it stands now, as brief.ts (`export default brief({...})` from "raea/brief"): what to make, for whom, the one thing to believe, its deliverables and staged tasks.
 
 No input.
-
-## plan_read
-
-Access: PAGE.
-
-Read the project's plan, plan.org at the top of its folder (Org mode): its open tasks under their stage headings, each with its id, keyword (one of the plan's own #+TODO: words), priority, tags, dates, progress, the feed item it stands on and who has it, and how many are closed. full: the whole file as well. Read it before you plan or change a task; the ids are how the other plan tools name tasks.
-
-| input | | |
-|---|---|---|
-| `full` | optional | the whole plan.org text as well: closed tasks, notes, checkboxes |
-
-## plan_add
-
-Access: PAGE.
-
-Add tasks to the project's plan, in order: before work of more than one step, its steps; whatever you find left to do. Each goes under a stage heading (under: its words, made when there's none) or a task (under: its id, a subtask), or before or after a task; with none of them, at the end. A task is yours unless agents names others. Answers with the new ids and the open tasks.
-
-| input | | |
-|---|---|---|
-| `tasks` | required | the tasks, in order, each { title, under?, before?, after?, state?, priority?, tags?, deadline?, scheduled?, item?, agents?, from?, checks?, note? }: under a stage heading's words or a task's id; deadline and scheduled as YYYY-MM-DD; agents by id (you when left out); checks its checkboxes |
-
-## plan_update
-
-Access: PAGE.
-
-Change tasks in the project's plan by id: set its keyword (one of the plan's #+TODO: words; where an open task stands is read from its item and the work on it, so it needn't be marked as you go), tick a checkbox (check: its place, 0 first) or add one, change its words, priority, tags, dates, item or who has it, add a note, move it, or remove it (a mistake only: drop work that no longer applies with plan_close). Answers with the open tasks.
-
-| input | | |
-|---|---|---|
-| `changes` | required | the changes, in order, each { id, state?, title?, priority?, tags?, deadline?, scheduled?, item?, agents?, note?, check?, done?, add_check?, move?, remove? }: state todo, making, review, done or dropped; check a checkbox's place (0 first) to tick; move { before, after or under } |
-
-## plan_close
-
-Access: PAGE.
-
-Close a task in the project's plan when its work is done: DONE with the time (CLOSED) and the feed item it made, or dropped when it no longer applies. Close each task you finish in the turn you finish it, with the item you posted. Done with checkboxes unticked or subtasks open is refused, naming them, unless all is true. Answers with the open tasks.
-
-| input | | |
-|---|---|---|
-| `id` | required | the task's id, from plan_read |
-| `state` | optional | done (the default) or dropped |
-| `item` | optional | the feed item that did it: feed_post's answer |
-| `note` | optional | one line on what was done, or why it was dropped |
-| `all` | optional | every checkbox and subtask under it is done too: they are ticked and closed with it |
 
 ## workspace_read
 
@@ -127,6 +80,58 @@ Access: PAGE (Chat only).
 Read the workspace: its channels (id, name, logline), its agents, and its repo as raea keeps it (repo: its folder, layout, and each project's path, storage and id, from .raea/workspace). Workspace sessions (Chat) only.
 
 No input.
+
+## controllers_read
+
+Access: PAGE.
+
+Read the workspace's controllers: each controller's groups and fields with their paths (controller.group.field), types and values, as text and as JSON.
+
+No input.
+
+## controller_write
+
+Access: PAGE.
+
+Add a controller to the workspace, or replace the one with its id. A controller is { id?, title, help?, groups: [{ id?, title, help?, fields: [{ id?, label, help?, type, value, ... }] }] }; field types: toggle, choice (options), number (unit, min, max, step), text (placeholder, multiline), list, agents, channels, workflow (value: [{ name, by, back }], channels), servers, skills. The person sees it at once, and every agent works to it.
+
+| input | | |
+|---|---|---|
+| `controller` | required | the controller, whole |
+
+## controller_set
+
+Access: PAGE.
+
+Set one field's value by its path (controller.group.field), checked against its type.
+
+| input | | |
+|---|---|---|
+| `path` | required | controller.group.field |
+| `value` | required | the new value, of the field's type |
+
+## controller_remove
+
+Access: PAGE.
+
+Remove a controller from the workspace.
+
+| input | | |
+|---|---|---|
+| `id` | required | the controller's id |
+
+## controller_post
+
+Access: PAGE.
+
+Put one of the workspace's controllers in the project's feed, for the person to set. Use it when the work needs a decision that should hold for every piece from now on (a delivery spec, a caption style, who reviews what): a controller every agent reads. A decision about one piece of work is a note on that item, not a controller. Name the fields it's about (group.field, as controllers_read lists them) and say in a line what you need decided. A new controller is posted to the feed on its own; don't post it again.
+
+| input | | |
+|---|---|---|
+| `controller` | required | the controller's id |
+| `fields` | optional | the fields to set, as group.field (or controller.group.field); the whole controller when left out |
+| `why` | required | one line: what you need the person to decide, and why now |
+| `title` | optional | what the person sees on the card; the controller's title when left out |
 
 ## channel_create
 
@@ -142,7 +147,7 @@ Make a channel (a client, a game, a show) from one sentence on what it is. Retur
 
 Access: PAGE.
 
-What the person has open in the composition editor right now: the composition, its version file, the playhead (seconds), the part they picked in the frame (id, name, box as fractions of the frame, any unsaved move/scale), and how many unsaved changes there are. Read it when they say "this", "here" or "the selected one". With a timeline open under a film, a scene or a sound, it also gives `timeline`: the item, fps, the playhead and length in frames, each track and its clips by id (start and length in frames, their speed and keyed properties), the picked clips, and how many edits stand unsent.
+What the person has open in the composition editor right now: the composition, its version file, the playhead (seconds), the part they picked in the frame (id, name, box as fractions of the frame, any unsaved move/scale), and how many unsaved changes there are. Read it when they say "this", "here" or "the selected one".
 
 No input.
 
@@ -150,7 +155,7 @@ No input.
 
 Access: PAGE.
 
-Change the composition open in the editor, the way the person does, in the version they're editing: it shows on their picture and their undo takes it back, and it's saved with their changes. Move, scale or fade a part on the picture (`part`: an id from editor_selection's parts; dx/dy in pixels, scale/opacity as multipliers), or move, trim, split or delete a <Sequence> on the timeline (`clip`: an i from editor_selection's clips; from/to/split in seconds, delete: true). Or, on the open timeline, make any of its edits as one step with `ops`: a list of raea/editor operations on the clip ids and frames editor_selection's `timeline` gives (`{ op: "split", at: 90, ids: ["seq-2"] }`, `{ op: "move", ids, by }`, `{ op: "trim", id, edge: "start"|"end", to }`, `{ op: "remove", ids }`, `{ op: "set", id, set: { speed, volume, props } }`, `{ op: "key", id, prop, at, value, ease }`, `{ op: "transition", ... }`); they land in the person's undo history, the clips they touch light up, and Send carries them with the person's. One change a call (one `ops` list is one change). Read editor_selection first.
+Change the composition open in the editor, the way the person does, in the version they're editing: it shows on their picture and their undo takes it back, and it's saved with their changes. Move, scale or fade a part on the picture (`part`: an id from editor_selection's parts; dx/dy in pixels, scale/opacity as multipliers), or move, trim, split or delete a <Sequence> on the timeline (`clip`: an i from editor_selection's clips; from/to/split in seconds, delete: true). One change a call. Read editor_selection first.
 
 | input | | |
 |---|---|---|
@@ -164,7 +169,6 @@ Change the composition open in the editor, the way the person does, in the versi
 | `to` | optional | the clip's new end, seconds |
 | `split` | optional | split the clip here, seconds |
 | `delete` | optional | delete the clip |
-| `ops` | optional | raea/editor operations on the open timeline's clip ids (editor_selection's timeline), made as one step |
 
 ## feed_items
 
@@ -272,115 +276,6 @@ Change a live review link: its title, how many more days it works (from now), do
 | `reply` | optional | an answer to show on the link's page |
 | `parent` | optional | the comment it answers |
 | `resolve` | optional | a comment's id to mark resolved |
-
-## bug_report
-
-Access: HOST.
-
-Tell raea about a bug you found in raea itself: a raea command that fails or hangs, a wrong result, help or a guide that says one thing while raea does another. Not for a bug in your own composition. Words only: paths, emails and keys are taken out before it's sent, and the same bug again is counted on the first report. Then carry on with a workaround.
-
-| input | | |
-|---|---|---|
-| `title` | required | what's wrong, in a line |
-| `text` | required | what you did, what you expected, what happened |
-| `command` | optional | the raea command that went wrong, when there was one |
-| `error` | optional | what it printed |
-| `dry_run` | optional | show what would be sent, and send nothing |
-
-## ask
-
-Access: HOST.
-
-Ask the decision model (clef-omni) about a render's, a sound's or a still's picture and sound before you open its frames: yes or no questions in your own words ("Does the music fight the voice?"), or raea's standard ones (set: rubric, av, defects, platform or decide; std: ids from `raea ask list`). Every question about one file goes in one call, and many cost about what one does. It's paid from the person's raea plan, else their own Cloudflare keys. Each answer comes back in words with its probability, and says whether it's a finding (a calibrated question) or advice: look yourself at what it flags before you call it fixed or broken.
-
-| input | | |
-|---|---|---|
-| `file` | required | the file to ask about, absolute or in the project's folder |
-| `questions` | optional | yes or no questions in your own words, where yes means a problem |
-| `set` | optional | a standard set: rubric, av, defects, platform or decide |
-| `std` | optional | standard questions by id (raea ask list) |
-| `from` | optional | where to start looking, in seconds |
-| `to` | optional | where to stop looking, in seconds |
-| `with` | optional | files beside it, to pick between or compare (decide's questions) |
-
-## storage_status
-
-Access: HOST.
-
-What raea keeps on this Mac and in its cloud: every byte by place (projects' files, Git LFS's second copies, the feed's renders, drafts, light copies, playback copies), the cloud's room on the person's plan, and this project's media files each with its state: synced (here and in raea's cloud), upload (committed, not sent yet), uncommitted (new or changed), cloud (only in raea's cloud: a pointer here, back when opened), local (this Mac only: Free, or not saved to raea), unchecked (raea's cloud couldn't be asked). Read it before rendering big or when the person asks where space went.
-
-| input | | |
-|---|---|---|
-| `max` | optional | how many of the project's files to list, biggest first (50 when left out) |
-
-## storage_plan
-
-Access: HOST.
-
-A dry run of old and unused files: feed renders no item mentions (class render; unowned for ones posted before raea recorded who posted them, which a workspace outside raea's folder could still name), earlier versions (NAME-v1 beside a newer NAME-v2) in a project's out/ that nothing mentions, frame folders and half-written .part files a render left. Each with its path, size, class and why, how many files in which workspaces raea read for their names (written out, URL-encoded, or fitting a template like out/shot-${i}.mp4), and the list's id. Never listed: anything mentioned, final work (final, master, export, deliver, approved anywhere in its name), a file without an explicit -vN in out/ (shot-1, spot-30 are different files), the newest of a name's versions, anything opened or changed in the last week, a project's sources. Moves nothing.
-
-| input | | |
-|---|---|---|
-| `max` | optional | how many candidates to list, biggest first (300 when left out) |
-
-## storage_trash
-
-Access: HOST, then PERSON (they confirm in Settings › Storage).
-
-Ask the person to move files from a storage_plan list to the Trash. Moves nothing itself: the list shows in Settings › Storage › Old and unused, ticked, and the person moves it (each file checked again, then to the Trash, where Put Back returns it) or keeps it. Show the person the list in your reply first, and call this only with the paths they agreed to. Never rm or overwrite a render or a project's file yourself.
-
-| input | | |
-|---|---|---|
-| `plan` | required | the list's id, from storage_plan |
-| `paths` | required | the paths from that list the person agreed to |
-| `why` | optional | one line the person sees with the list |
-
-## footage_add
-
-Access: HOST.
-
-Bring footage, sounds or stills into this project's assets/footage/ by their paths (files, or folders of them). Without go, a dry run: each clip, where it lands, and whether it's a clone (same APFS disk: takes no space) or a copy (another disk: its full size), refused if a copy would leave the Mac under its reserve. With go: true, the clips are cloned in. For a drive or an archive that should stay where it is, ask the person to link it as a library instead (Library → New library).
-
-| input | | |
-|---|---|---|
-| `files` | required | absolute paths of the clips or folders |
-| `go` | optional | true: add them (after a dry run you've read); left out: the dry run only |
-
-## rules_read
-
-Access: HOST.
-
-Read every rule this project's work follows, nearest first: the project's own (its taste.ts), the workspace's house rules, then the person's taste (taste.ts for everything, then motion, games, sound and ui). Each rule has its words, its section, and when known: when it applies, what checks it (a check raea measures, a script in the project, a fingerprint axis), and who wrote it (an agent's rule the person hasn't kept yet says waiting). With the fingerprint that judges the project and its axes. Read it before you start, and again before you post: the person changes rules in Fingerprint › Rules while you work.
-
-No input.
-
-## rule_add
-
-Access: HOST.
-
-Add a standing rule to the project's rules (or the workspace's house rules, level workspace), when the person states a preference that should hold for all of this work from now ("make this a rule", "always…", "never again…", "note that for later"), not a fix for one item. One plain sentence that holds for future work, with when it applies. It holds at once, written to the project's taste.ts and committed; the person sees it under Waiting for you in Fingerprint › Rules, where they keep, change or drop it, or move it into their own taste. Never for the person's own taste: they move a rule up themselves. check only when raea can measure the rule; axis when one of the fingerprint's axes (rules_read lists them) names what it guards against; run for a script in the project that exits 0 while the rule holds.
-
-| input | | |
-|---|---|---|
-| `text` | required | the rule, one plain sentence in the person's terms ("Words never cover the action.") |
-| `when` | optional | when it applies, the "if this" ("a line is on screen in a 9:16 ad"); left out, always |
-| `why` | required | one line: what the person said or did that makes it a rule |
-| `section` | optional | its section: a topic (Sound, Captions, Camera) or Always or Never; Always when left out |
-| `check` | optional | a check raea measures, as FORM VALUE: text-hold S, text-above P%, text-below P%, text-margin N, loudness L, still-max S |
-| `run` | optional | a script in the project's (or workspace's) folder, by its path there, that takes the file and exits 0 while the rule holds |
-| `axis` | optional | the fingerprint axis that holds it (clip, dark…), from rules_read |
-| `level` | optional | project (the default) or workspace |
-
-## rule_check
-
-Access: HOST.
-
-Hold a file (a render, a still, a sound, a game) to every rule that applies, before you post it: rules with a measured check run through raea check --taste, rules linked to a fingerprint axis through raea fingerprint score, rules with a script by running it, and the rest by your own eye, which you pass as verdicts after looking. Answers each rule held, broken (and where), flagged (the fingerprint points at moments it only advises on) or unchecked, with how it was checked, and a summary line the person sees in the chat. Never a score: say what broke and where. Fix what's broken and check again before feed_post.
-
-| input | | |
-|---|---|---|
-| `file` | required | the file to check, absolute or in the project's folder |
-| `verdicts` | optional | your own look at rules nothing measures: each { text (the rule's words, as rules_read gives them), held (true or false), at (a moment, 0:06), how (one line on what you looked at) } |
 
 ## project_collaborators
 
