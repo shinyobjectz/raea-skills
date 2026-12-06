@@ -122,7 +122,7 @@ task needs.
 Across all of them, `craft/`: [craft/ROUTER.md](craft/ROUTER.md) is how to decide what to make (the order of work and
 reading notes); [craft/floor.md](craft/floor.md) is read right before every edit; `craft/modes/` says what a pitch,
 an explain, a story, a game or a tool has to do; `craft/verbs/` has one file per move a note asks for;
-[craft/rubric.md](craft/rubric.md) is how a critique is judged and ranked. `craft/story/` is stories as data: a router, how to write, check, sample and score one, and a page per framework (McKee, the story spine, Storynomics, PAS, Campbell, Vogler, Harmon, Save the Cat, Kishōtenketsu, Propp, Bernays, and the launch film with priors measured on 156 real launch pairs).
+[craft/verbs/critique.md](craft/verbs/critique.md) is how a critique is judged and ranked. `craft/story/` is stories as data: a router, how to write, check, sample and score one, and a page per framework (McKee, the story spine, Storynomics, PAS, Campbell, Vogler, Harmon, Save the Cat, Kishōtenketsu, Propp, Bernays, and the launch film with priors measured on 156 real launch pairs).
 
 ## 2. The workspace and its projects — HEADLESS
 <!-- sources: apps/workspace/src -->
@@ -265,7 +265,7 @@ error, look it up before guessing: `raea fix "what you see"`, or the error text 
 `threejs`, `shaders` or `ffmpeg` narrows it). Entries marked `raea` were found and fixed in raea work; numbered ones
 come from community skills and docs and weren't checked in raea, so confirm the fix on a frame.
 
-`raea guide rendering` covers stills, the check, bitrate and quality; `raea guide rubric` covers judging the rest.
+`raea guide rendering` covers stills, the check, bitrate and quality; `raea guide critique` covers judging the rest.
 
 ## 5. Show it and read the notes — PAGE, PERSON
 <!-- sources: skills/skills/raea/reference/feed.md -->

@@ -40,8 +40,8 @@ just ci       # run every check
 
 ## Use it as a Claude plugin
 
-`skills/` is raea's plugin for Claude: the skills its manifest lists, plus hooks that run raea's quick check
-after a composition is saved and send media to `raea show`. Install it in Claude Code with
+`skills/` is raea's plugin for Claude: the skills its manifest lists, plus hooks that send media to `raea show`
+and run `raea check` on the brief's goals as a turn ends. Nothing is checked after a save. Install it in Claude Code with
 `/plugin install raea --marketplace shinyobjectz/raea-skills`; [skills/README.md](skills/README.md) says what it runs.
 A new skill goes in `skills/.claude-plugin/plugin.json`'s `skills` too, or `just check` fails.
 
