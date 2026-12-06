@@ -253,10 +253,7 @@ fingerprint, and keeping one with a project.
 evidence. A script or brief scores on text axes only, and raea's own axes read pictures and sound, so a script scores
 only once the person has added an axis that reads text.
 
-For a 3D shot, check how its things sit and move. Render it with `--layers`, and render `--aov -o out/shot.aov` beside
-it. Then run `raea fingerprint things out/shot.mp4 --json > things.json` and
-`raea check out/shot.mp4 --things things.json`. It finds a thing floating or passing through another, the camera
-lurching mid-move, and an empty frame. When the person says a project is finished,
+When the person says a project is finished,
 `raea fingerprint postmortem PROJECT` asks them at most ten yes/no questions in the app about what the fingerprint is
 least sure of. Once they've answered, `--tally` makes the answers evidence.
 
