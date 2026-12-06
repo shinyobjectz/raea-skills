@@ -7,7 +7,7 @@ you plan one. You keep it: plan in it before work of more than one step, put on 
 close it with what you made, and add what you find left to do. Do this whether or not the person ever opens it; a plan
 nobody maintains is a blank list, and a blank list tells them nothing about where their project stands.
 
-The plan holds tasks, not rules. What the work must pass is the brief's `goal`, checked by `raea goal check`
+The plan holds tasks, not rules. What the work must pass is the brief's `goal`, checked by `raea check`
 ([SKILL.md](SKILL.md)); never copy a rule into the plan as a task. An object's build plan (the parts a procedural
 object is checked against) is `NAME.parts.ts`, not this.
 
@@ -102,7 +102,7 @@ list they act on. Plan before you make anything that takes more than one step, a
   before you touch anything. See the next section.
 - **At the start of a project**: its stages (Look, Script, Make, Sound, Deliver, or what fits), with the first few
   tasks under each. A long plan nobody will reach is noise: plan the next stretch in detail and the rest as stages.
-- **When you find more to do** (a fix `raea goal check` names, a shot you need, a question for the person): add it
+- **When you find more to do** (a fix `raea check` names, a shot you need, a question for the person): add it
   where it belongs, instead of keeping it in your head or in a chat message.
 
 ## Notes from the person: plan them first

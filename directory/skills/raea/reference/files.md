@@ -57,7 +57,7 @@ that moves each (when there is one) and the files that name them.
 | `~/.raea/app-prefs.json` | `RAEA_APP_PREFS` | apps/app/host/app-prefs.ts |
 | `~/.raea/ask` | `RAEA_ASK_DIR` | io/clef/src/cache.rs |
 | `~/.raea/avatars` | `RAEA_AVATARS` | apps/app/host/avatars.ts |
-| `~/.raea/bin` |  | io/assets/src/lib.rs, runtime/bundle/lib/src/lib.rs, runtime/page/src/faces.rs |
+| `~/.raea/bin` |  | io/assets/src/lib.rs, runtime/bundle/lib/src/lib.rs |
 | `~/.raea/cache` | `RAEA_CLOUD_MEDIA` | apps/app/host/cloud-media.ts, apps/app/host/emoji3d.ts, apps/app/host/storage/usage.ts, apps/app/host/take.ts |
 | `~/.raea/cache/cloud-media` |  | apps/app/host/cloud-media.ts, apps/app/host/storage/usage.ts |
 | `~/.raea/cloud.json` | `RAEA_CLOUD_FILE` | apps/app/host/cloud.ts |
@@ -338,7 +338,7 @@ compositions?: Array<string>,
  */
 deliverables?: Array<string>, 
 /**
- * the most critic rounds the job gets; at the cap it is delivered with what's still missing (8 by default)
+ * read by nothing: the critic rounds it capped are gone (docs/check.feature); kept so a brief that sets it parses
  */
 rounds?: number, 
 /**
@@ -346,12 +346,16 @@ rounds?: number,
  */
 cut?: CutGoal, 
 /**
+ * a playable job's game, networks and orientation (playable.rs)
+ */
+playable?: PlayableGoal, 
+/**
  * what the job shows but never delivers, relative to the brief (pictures, render tests, examples): each a file or a
  * `dir/` (review/ and previews/ when left out). Deliverables are what it hands over; previews are how it got there
  */
 previews?: Array<string>, 
 /**
- * raea's packs switched by name over the kind's defaults (`{ surprise: true, place: false }`): which of
+ * raea's packs switched by name over the kind's defaults (`{ voice: true, place: false }`): which of
  * raea/goal's rules hold this goal (docs/goal.feature)
  */
 packs?: { [key in string]: boolean }, 
@@ -360,7 +364,7 @@ packs?: { [key in string]: boolean },
  * their declarations (id, text, over, at) reach Rust
  */
 checks?: Array<unknown>, };
-export type GoalKind = "scene" | "kit" | "shot" | "cut" | "rules";
+export type GoalKind = "scene" | "kit" | "shot" | "cut" | "rules" | "playable";
 export type GoalSource = "customer" | "reference";
 export type GoalDialValue = number | string;
 export type GoalDial = GoalDialValue | { value: GoalDialValue, source?: GoalSource, 
@@ -511,7 +515,28 @@ text?: string, formats?: Array<string>, seconds?: [number, number],
  * the cut's beats in order (docs/goal.feature MK48): what each must make the viewer feel and understand, decided
  * before the cut (Murch: emotion and story weigh most), and its pace
  */
-beats?: Array<Beat>, };
+beats?: Array<CutBeat>, };
+export type CutBeat = { 
+/**
+ * where it starts, in seconds from the cut's start (0 for the first)
+ */
+at: number, 
+/**
+ * what the viewer feels here, in the person's words ("the itch of a chore left undone")
+ */
+feel: string, 
+/**
+ * what the viewer understands by its end ("the app does the reminding")
+ */
+story?: string, 
+/**
+ * its average shot length in seconds: the shots inside it average within a third of this
+ */
+asl?: number, 
+/**
+ * how its shot lengths move: "build" (shorter as it goes), "release" (longer) or "hold" (even)
+ */
+tempo?: string, };
 export type Phrase = { 
 /**
  * as it's said or shown; compared in lower case, by letters and digits ("24/7" and "24-7" are the same)
@@ -539,6 +564,33 @@ about?: string,
  * the person's answer, as they gave it, and who gave it: until then the job can't be done
  */
 answer?: string, by?: string, };
+export type PlayableGoal = { 
+/**
+ * the game's TSX, relative to the brief: it renders as the video ad and exports as the playable
+ */
+game: string, 
+/**
+ * the files' name ([a-z0-9_], `NAME-NETWORK.html`); the game's file name when left out
+ */
+name?: string, 
+/**
+ * the networks it ships to (applovin, unity, google, meta, moloco, mintegral, tiktok, liftoff); all of them when
+ * left out. The preview page is always made: it's what the review plays
+ */
+networks?: Array<string>, 
+/**
+ * both unless the brief says one: Unity, AppLovin, Moloco and Mintegral want both
+ */
+orientation?: PlayableOrientation, 
+/**
+ * [least, most] seconds of play before the end card (15 to 60 by default)
+ */
+seconds?: [number, number], 
+/**
+ * the same game rendered as the video ad too, as out/cuts/NAME_9x16.mp4 (PA17)
+ */
+video?: boolean, };
+export type PlayableOrientation = "both" | "portrait" | "landscape";
 export type GoalRule = { 
 /**
  * a short name: [a-z0-9_], how status, the critic and NOTES.md name it
@@ -557,7 +609,7 @@ timeout?: number,
  */
 file?: string, 
 /**
- * words that must be true of the work, judged by a fresh critic (`raea goal judge`), never by the agent that did it
+ * words the work should make true, which nothing checks (docs/check.feature): hold them with a `run` or `file` rule
  */
 says?: string, };
 ```

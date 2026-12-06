@@ -32,5 +32,5 @@ overview with the core rules every composition keeps, so read it first.
 
 ## Checks
 
-`raea goal check --at edit` after each save (every render runs it at its end); [motion/rendering.md](motion/rendering.md) for the full check and the quality an
+Every render checks itself once as it ends (`raea check`); [motion/rendering.md](motion/rendering.md) for the check and the quality an
 export of type needs (`--quality master`).

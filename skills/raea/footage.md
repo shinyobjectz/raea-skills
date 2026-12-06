@@ -34,8 +34,8 @@ All HEADLESS (reference/cli.md has every flag):
 
 ## Checks
 
-`raea goal check` holds every cut: after each save (`--at edit`: text clipped, cramped, out of the safe areas), at
-every render's end (`--at render`: words heard whole, edit points in the pauses, lines even, faces and text), and
-before you show it (`--at publish`, with its contact sheet and its frames at full size looked at: `raea goal
-seen`, then `raea goal seen CUT "..." --look "..."`: the sheet for what happens, the frames for how it looks).
-Each finding says what to change ([motion/rendering.md](motion/rendering.md)).
+`raea check` holds every cut, once, as its render ends: a word clipped or missing, a face cut by the frame's edge,
+text over a face, a sign or the app's buttons, captions over talking, the brief's must-say, never-say and CTA, its
+size and name. Publishing and the Stop hook read what it kept; nothing runs it again. Each ERROR says what to change
+([motion/rendering.md](motion/rendering.md)). Captions: `<Captions />` from raea draws them from the cut's words, in
+the brand's caption style, inside the safe area.

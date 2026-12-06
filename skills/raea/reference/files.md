@@ -338,7 +338,7 @@ compositions?: Array<string>,
  */
 deliverables?: Array<string>, 
 /**
- * the most critic rounds the job gets; at the cap it is delivered with what's still missing (8 by default)
+ * read by nothing: the critic rounds it capped are gone (docs/check.feature); kept so a brief that sets it parses
  */
 rounds?: number, 
 /**
@@ -355,7 +355,7 @@ playable?: PlayableGoal,
  */
 previews?: Array<string>, 
 /**
- * raea's packs switched by name over the kind's defaults (`{ surprise: true, place: false }`): which of
+ * raea's packs switched by name over the kind's defaults (`{ voice: true, place: false }`): which of
  * raea/goal's rules hold this goal (docs/goal.feature)
  */
 packs?: { [key in string]: boolean }, 
@@ -515,7 +515,28 @@ text?: string, formats?: Array<string>, seconds?: [number, number],
  * the cut's beats in order (docs/goal.feature MK48): what each must make the viewer feel and understand, decided
  * before the cut (Murch: emotion and story weigh most), and its pace
  */
-beats?: Array<Beat>, };
+beats?: Array<CutBeat>, };
+export type CutBeat = { 
+/**
+ * where it starts, in seconds from the cut's start (0 for the first)
+ */
+at: number, 
+/**
+ * what the viewer feels here, in the person's words ("the itch of a chore left undone")
+ */
+feel: string, 
+/**
+ * what the viewer understands by its end ("the app does the reminding")
+ */
+story?: string, 
+/**
+ * its average shot length in seconds: the shots inside it average within a third of this
+ */
+asl?: number, 
+/**
+ * how its shot lengths move: "build" (shorter as it goes), "release" (longer) or "hold" (even)
+ */
+tempo?: string, };
 export type Phrase = { 
 /**
  * as it's said or shown; compared in lower case, by letters and digits ("24/7" and "24-7" are the same)
@@ -588,7 +609,7 @@ timeout?: number,
  */
 file?: string, 
 /**
- * words that must be true of the work, judged by a fresh critic (`raea goal judge`), never by the agent that did it
+ * words the work should make true, which nothing checks (docs/check.feature): hold them with a `run` or `file` rule
  */
 says?: string, };
 ```
