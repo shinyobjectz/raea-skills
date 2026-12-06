@@ -57,9 +57,8 @@ A cut's `id` is `[a-z0-9_]` and unique. Each format lands as `out/cuts/<id>_<for
 `out/cuts/a1_s1_9x16.mp4`. `text` is `"captions"`, `"hook"` or `"none"`. `kind` is `"solo"` or `"mashup"`. `hook` is
 one of the brief's hook types, as the brief names it.
 
-A cut's `beats` are optional and yours, never the brief's: plan them in your own notes, not in brief.ts, unless the
-brief itself sets the cut's pace. When it does, `{ at, asl?, tempo? }[]` (`asl` the beat's average shot length in
-seconds, `tempo` `"build"`, `"release"` or `"hold"`) is measured by the montage check, which the brief switches on.
+A cut's beats are yours, never the brief's: plan them in your own notes, never in brief.ts. Nothing grades a plan
+against itself.
 
 ## Rules
 
