@@ -57,6 +57,10 @@ A cut's `id` is `[a-z0-9_]` and unique. Each format lands as `out/cuts/<id>_<for
 `out/cuts/a1_s1_9x16.mp4`. `text` is `"captions"`, `"hook"` or `"none"`. `kind` is `"solo"` or `"mashup"`. `hook` is
 one of the brief's hook types, as the brief names it.
 
+A playable is `goal: playable({ aim, playable: { game: "game.tsx", orientation?, networks? } })`. It's held to both
+orientations and every network unless brief.ts says otherwise, so a brief that asks for one shape writes it:
+`orientation: "portrait"` for 9:16, `"landscape"` for 16:9. A brief that names its networks lists them in `networks`.
+
 A cut's beats are yours, never the brief's: plan them in your own notes, never in brief.ts. Nothing grades a plan
 against itself.
 
