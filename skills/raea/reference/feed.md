@@ -355,16 +355,6 @@ Add a standing rule to the project's rules (or the workspace's house rules, leve
 | `axis` | optional | the fingerprint axis that holds it (clip, dark…), from rules_read |
 | `level` | optional | project (the default) or workspace |
 
-## rule_check
-
-Access: HOST.
-
-Hold a file (a render, a still, a sound, a game) to every rule raea can measure, before you post it: rules with a measured check through raea's measures, rules with a script by running it. A rule nothing measures is yours to keep to as you make the work, and the person's to review: it's answered unchecked, never graded. Answers each rule held, broken (and where) or unchecked, and a summary line the person sees in the chat. Fix what's broken, then feed_post.
-
-| input | | |
-|---|---|---|
-| `file` | required | the file to check, absolute or in the project's folder |
-
 ## project_collaborators
 
 Access: PAGE, when the person allows agents to share.

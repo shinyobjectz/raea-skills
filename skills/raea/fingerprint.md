@@ -38,9 +38,8 @@ Their standing rules are taste files, nearest first: the project's own `taste.ts
 script in the project, a fingerprint axis, or nothing but an eye. The file's `about` export keeps these (raea reads
 only its default export).
 
-- In the app, `rules_read` lists every rule, and `rule_check out/cut.mp4` holds a file to the ones raea can measure
-  before `feed_post`: measured rules through raea's measures, a script by running it. A rule nothing measures is
-  yours to keep as you make the work, and the person's to review. Say what broke and where.
+- In the app, `rules_read` lists every rule. Keep to them as you make the work: raea's one check runs after each
+  render and measures what it can, and the person reviews the rest.
 - When the person states a preference for all the work from now, add it with `rule_add` (the project's rules, or the
   workspace's): one plain sentence, why, when it applies, and the axis when one guards against it. It waits in
   Fingerprint › Rules, where they keep, reword, move or drop it (PERSON).
