@@ -208,17 +208,6 @@ raea project new NAME [--storage inline|submodule] [--client NAME] | raea projec
 
 Flags: `--client` (1), `--json`, `--no-client`, `--remote` (1), `--storage` (1).
 
-## raea check
-
-Access: HEADLESS. Arguments besides flags: 1.
-
-```
-raea check [PROJECT|EDIT.tsx] [--composition ID] [--only ID] [--render OUT | --no-render] [--json]   (every check that applies to each composition, over its frames: raea's floor on its newest render, the person's, the workspace's and the project's taste.ts (each line's check: one of raea's forms or checks by name, or a project's .ts check); what needs a render and has none waits, and says so)
-raea check VIDEO.mp4 [--manifest render.json] [--words W.json] [--perception P.json] [--shape 16:9|9:16|4:5|1:1] [--platform tiktok|reels|shorts] [-o check.json]   (an export against the floor: clipped text, contrast, safe areas, freezes, flashing, cues, loudness, blotching, a placeholder brand kit; its findings errors, warns and notes)
-```
-
-Flags: `--composition` (1), `--json`, `--manifest` (1), `--no-render`, `--only` (1), `--perception` (1), `--platform` (1), `--render` (1), `--shape` (1), `--words` (1), `-o` (1).
-
 ## raea hook
 
 Access: HEADLESS. Arguments besides flags: 1.
@@ -310,10 +299,10 @@ Access: HEADLESS. Arguments besides flags: 3.
 
 ```
 raea scene export EDIT.tsx -o DIR [--composition ID] [--frame N | --at A-B]   (the composition's 3D as data other tools build: DIR/scene.json, each part placed (y up, metres) with its shape, material or light, and the camera; meshes/ and models/ beside it)
-raea scene lint|explain|faults|light|stage|lod EDIT.tsx [--composition ID] [--frame N] [--part NAME] [--from N] [--to N] [--clearance M] [--real KEY] [--fine KEY] [--seed N] [--ask N [--dry]] [--motion] [--json] | raea scene faults train [FOLDER] | raea scene faults --clip CLIP.json|FOLDER [--real KEY] [--fine KEY] [--fine-from N] [--fine-upto N] [--real-from N] [--real-upto N] [--by NAME] [--seed N] [--json]   (what each 3D part rests on: floating, sunk and clipping parts; light: the scene's lighting)
+raea scene lint|explain|faults|light|stage|lod EDIT.tsx [--composition ID] [--frame N] [--part NAME] [--from N] [--to N] [--clearance M] [--real KEY] [--fine KEY] [--seed N] [--motion] [--json] | raea scene faults train [FOLDER] | raea scene faults --clip CLIP.json|FOLDER [--real KEY] [--fine KEY] [--fine-from N] [--fine-upto N] [--real-from N] [--real-upto N] [--by NAME] [--seed N] [--json]   (what each 3D part rests on: floating, sunk and clipping parts; light: the scene's lighting)
 ```
 
-Flags: `--ask` (1), `--at` (1), `--by` (1), `--clearance` (1), `--clip` (1), `--composition` (1), `--dry`, `--fine` (1), `--fine-from` (1), `--fine-upto` (1), `--frame` (1), `--from` (1), `--json`, `--motion`, `--part` (1), `--real` (1), `--real-from` (1), `--real-upto` (1), `--seed` (1), `--to` (1), `-o` (1).
+Flags: `--at` (1), `--by` (1), `--clearance` (1), `--clip` (1), `--composition` (1), `--fine` (1), `--fine-from` (1), `--fine-upto` (1), `--frame` (1), `--from` (1), `--json`, `--motion`, `--part` (1), `--real` (1), `--real-from` (1), `--real-upto` (1), `--seed` (1), `--to` (1), `-o` (1).
 
 ## raea init
 
@@ -387,6 +376,18 @@ Access: HEADLESS. Arguments besides flags: 1.
 raea context PROJECT   (what to read before working on a project: taste, brief, look, the floor and its modes' guides)
 ```
 
+## raea check
+
+Access: HEADLESS. Arguments besides flags: any number.
+
+```
+raea check [PROJECT|EDIT.tsx] [--composition ID] [--only ID] [--render OUT | --no-render] [--json]   (every check that applies to each composition, over its frames: raea's floor on its newest render, the person's, the workspace's and the project's taste.ts (each line's check: one of raea's forms or checks by name, or a project's .ts check); what needs a render and has none waits, and says so)
+raea check VIDEO.mp4 [--manifest render.json] [--words W.json] [--perception P.json] [--shape 16:9|9:16|4:5|1:1] [--platform tiktok|reels|shorts] [-o check.json]   (an export against the floor: clipped text, contrast, safe areas, freezes, flashing, cues, loudness, blotching, a placeholder brand kit; its findings errors, warns and notes)
+raea check [FILE...] [--at edit|render|publish|done] [--goal NAME] [--only ID,...] [--manifest render.json] [--json]   (the one check (docs/check.feature): every rule each goal of brief.ts holds at that moment, real faults only, one line a rule a file; with no goal, the floor. A render runs it on its output at its end and keeps OUT.check.json beside it; publish and done read that and never run it again. review/goal.json; exit 1 on an error. `raea goal check` is its old name)
+```
+
+Flags: `--at` (1), `--composition` (1), `--goal` (1), `--json`, `--manifest` (1), `--no-render`, `--only` (1), `--perception` (1), `--platform` (1), `--render` (1), `--shape` (1), `--words` (1), `-o` (1).
+
 ## raea make solid
 
 Access: HEADLESS. Arguments besides flags: 2.
@@ -401,15 +402,14 @@ Flags: `--colour` (1), `--expect` (1), `--json`, `--part` (1), `--set` (1), `--w
 
 ## raea goal
 
-Access: HEADLESS. Arguments besides flags: any number.
+Access: HEADLESS. Arguments besides flags: 2.
 
 ```
-raea goal check [FILE...] [--at edit|render|publish|done] [--goal NAME] [--only ID,...] [--manifest render.json] [--json]   (every rule each goal of brief.ts is held to at that moment: its kind's packs, its rules and its own checks; with no goal, the floor; every project is also held to `registered`, every raea file reached from brief.ts; review/goal.json; exit 1 on an error. The hook runs it at every save (edit) and stop (done), a render at its end, raea cloud at publish)
 raea goal tasks [DIR] [--json] | raea goal tasks [DIR] --apply EDITS.json|- | raea goal tasks [DIR] --put PUT.json|-   (the brief's plan as the brief's run gives it: open tasks by id, or all as JSON; --apply writes edits by task id back where each task is written, refusing one made by code; a project with no plan gets plan.ts, imported by brief.ts; --put {plan, base} writes the whole plan back only while the brief's is still base)
 raea goal next [DIR]   (the two or three useful next steps for the project, from its brief, its goals, compositions, renders and checks)
 ```
 
-Flags: `--apply` (1), `--at` (1), `--goal` (1), `--json`, `--manifest` (1), `--only` (1), `--put` (1).
+Flags: `--apply` (1), `--json`, `--put` (1).
 
 ## raea make
 
