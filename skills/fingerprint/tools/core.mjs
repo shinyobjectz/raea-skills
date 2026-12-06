@@ -256,12 +256,13 @@ export function takeAccount(g, a, now) {
     ...(flag ? { flag } : {}), pulled_at: now,
   }
   g.brands = [...g.brands.filter((b) => b.id !== id), brand]
-  const had = new Map(g.items.filter((i) => i.brand === id).map((i) => [i.id, i]))
   const keep = flag ? [] : scored
   const fresh = new Set(keep.map((p) => `${p.platform}:${p.id}`))
-  const older = flag ? [] : [...had.values()].filter((i) => !fresh.has(i.id) && (i.posted_at ?? 0) > now - KEEP_DAYS * DAY)
+  // a post added by hand that this pull brings is measured from now on, its reading kept
+  const had = new Map(g.items.filter((i) => (i.brand === id && !i.added) || (i.added && fresh.has(i.id))).map((i) => [i.id, i]))
+  const older = flag ? [] : [...had.values()].filter((i) => !i.added && !fresh.has(i.id) && (i.posted_at ?? 0) > now - KEEP_DAYS * DAY)
   g.items = [
-    ...g.items.filter((i) => i.brand !== id),
+    ...g.items.filter((i) => (i.added ? !fresh.has(i.id) : i.brand !== id)),
     ...older,
     ...keep.map((p) => {
       const old = had.get(`${p.platform}:${p.id}`)
@@ -276,18 +277,19 @@ export function takeAccount(g, a, now) {
 
 /** the graph cut to MAX_ITEMS, each account an even share: posts, its newest; ads, spread from longest-running to shortest */
 export function trim(g, max = MAX_ITEMS) {
-  const brands = [...new Set(g.items.map((i) => i.brand))]
+  const all = measured(g)
+  const brands = [...new Set(all.map((i) => i.brand))]
   if (!brands.length) return
-  if (g.items.length <= max && brands.every((b) => g.items.filter((i) => i.brand === b).length <= PER_MAKER)) return
+  if (all.length <= max && brands.every((b) => all.filter((i) => i.brand === b).length <= PER_MAKER)) return
   const per = Math.max(1, Math.min(PER_MAKER, Math.floor(max / brands.length)))
   const keep = new Set()
   for (const b of brands) {
-    const mine = g.items.filter((i) => i.brand === b)
+    const mine = all.filter((i) => i.brand === b)
     const order = g.kind === "ads" ? [...mine].sort((x, y) => (y.result.score ?? 0) - (x.result.score ?? 0) || (y.result.days ?? 0) - (x.result.days ?? 0)) : [...mine].sort((x, y) => (y.posted_at ?? 0) - (x.posted_at ?? 0))
     const n = Math.min(per, order.length)
     for (let k = 0; k < n; k++) keep.add(order[g.kind === "ads" && n > 1 ? Math.round((k * (order.length - 1)) / (n - 1)) : k].id)
   }
-  g.items = g.items.filter((i) => keep.has(i.id))
+  g.items = g.items.filter((i) => i.added || keep.has(i.id))
 }
 
 /** a label a reading named that the axis doesn't have, added (up to MAX_LABELS); the id it goes by, or "other" */
@@ -339,7 +341,7 @@ export function buildMap(g, rows = g.axes[0]?.id, cols = g.axes[1]?.id) {
   const R = g.axes.find((a) => a.id === rows)
   const C = g.axes.find((a) => a.id === cols)
   if (!R || !C || R.id === C.id) throw new Error(`a map crosses two of this graph's axes: ${g.axes.map((a) => a.id).join(", ")}`)
-  const mapped = g.items.filter((i) => i.read?.labels[R.id] && i.read.labels[C.id])
+  const mapped = measured(g).filter((i) => i.read?.labels[R.id] && i.read.labels[C.id])
   const bars = new Map()
   for (const b of new Set(mapped.map((i) => i.brand))) bars.set(b, median(mapped.filter((i) => i.brand === b).map(scoreOf)) ?? 0)
   const bar = (i) => bars.get(i.brand) ?? 0
@@ -406,7 +408,8 @@ export function summary(g, now = Date.now()) {
     maps: g.kind === "ads" ? "video ads, each by how long it ran against its own brand's other ads" : "short videos, each against its own account's usual views and engagement, a week old or more",
     sorted_by: { format: `${R.name}: ${R.what}`, style: `${C.name}: ${C.what}` },
     rests_on: `${plural(m.n, noun)} from ${plural(used.length, "account")}${makers < used.length ? ` (${plural(makers, "maker")}: one on two platforms counts once)` : ""}`,
-    accounts: used.map((b) => ({ name: b.name, on: b.platform, ...(b.followers !== null ? { followers: b.followers } : {}), ...(b.role ? { role: b.role } : {}), [`${noun}s`]: g.items.filter((i) => i.brand === b.id).length })),
+    accounts: used.map((b) => ({ name: b.name, on: b.platform, ...(b.followers !== null ? { followers: b.followers } : {}), ...(b.role ? { role: b.role } : {}), [`${noun}s`]: measured(g).filter((i) => i.brand === b.id).length })),
+    ...(g.items.some((i) => i.added) ? { added_by_hand: addedLine(g) } : {}),
     ...(g.brands.some((b) => b.flag) ? { left_out: g.brands.filter((b) => b.flag).map((b) => `${b.handle} (${b.platform}): ${b.flag}`) } : {}),
     try_first: m.picks.map((p) => ({ ...(p.row ? { format: name(R, p.row) } : {}), ...(p.col ? { style: name(C, p.col) } : {}), kind: p.kind === "open" ? "open: hardly anyone does it yet" : "working", why: p.why, watch: p.see.map((id) => item(id)?.url).filter(Boolean) })),
     works: of("working"),
@@ -434,7 +437,7 @@ export function callsOf(m) {
 }
 /** the calls recorded after a refresh that brought something new, so the next one says which held */
 export function snapshot(g, now = Date.now()) {
-  const s = { at: now, posts: readItems(g).length, makers: new Set(g.brands.filter((b) => !b.flag).map((b) => slug(b.name) || b.id)).size, calls: callsOf(g.map) }
+  const s = { at: now, posts: readItems(g).filter((i) => !i.added).length, makers: new Set(g.brands.filter((b) => !b.flag).map((b) => slug(b.name) || b.id)).size, calls: callsOf(g.map) }
   const last = g.history?.at(-1)
   if (last && last.posts === s.posts && last.makers === s.makers && last.calls.join() === s.calls.join()) return
   g.history = [...(g.history ?? []), s].slice(-24)
@@ -444,10 +447,10 @@ export function health(g, now = Date.now()) {
   const noun = g.kind === "ads" ? "ad" : "post"
   const used = g.brands.filter((b) => !b.flag)
   const makers = new Set(used.map((b) => slug(b.name) || b.id))
-  const read = readItems(g)
+  const read = readItems(g).filter((i) => !i.added)
   const n = read.length
   const per = new Map()
-  for (const i of g.items) per.set(i.brand, (per.get(i.brand) ?? 0) + 1)
+  for (const i of measured(g)) per.set(i.brand, (per.get(i.brand) ?? 0) + 1)
   const depth = DEPTH[g.kind]
   const shallow = used.filter((b) => (per.get(b.id) ?? 0) < depth)
   const share = new Map()
@@ -496,4 +499,194 @@ export function health(g, now = Date.now()) {
   const order = ["fresh", "makers", "type", "format", "depth", "brand", "size", "calls"]
   const next = order.map((id) => checks.find((c) => c.id === id)).filter((c) => !c.ok && c.fix).map((c) => c.fix)
   return { stage: !usable ? "seeding" : calls.length >= 2 && held.length ? "proven" : "usable", checks, next }
+}
+
+// ---- where a post came from: pulled and measured, or added by hand (found in the wild, or ours) and never counted
+
+export const SOURCES = ["wild", "ours"]
+/** "pulled" (measured against its account), "found" (someone else's, added by hand) or "ours" (a concept we made) */
+export const originOf = (i) => (!i.added ? "pulled" : i.added.source === "ours" ? "ours" : "found")
+/** the posts the arithmetic rests on: pulled from the graph's accounts and measured. One added by hand was picked, not
+ *  sampled, and has no account's usual to be measured against, so it never counts in a call or the health. */
+export const measured = (g) => g.items.filter((i) => !i.added)
+export function addedLine(g) {
+  const found = g.items.filter((i) => originOf(i) === "found").length
+  const ours = g.items.filter((i) => originOf(i) === "ours").length
+  return `${[found ? `${found} found` : "", ours ? `${ours} of ours` : ""].filter(Boolean).join(" and ")} added by hand: on the map, never counted`
+}
+
+/** a link's platform, its post id and its maker's handle where the link says them */
+export function linkOf(url) {
+  let u
+  try {
+    u = new URL(url)
+  } catch {
+    throw new Error(`"${url}" isn't a link`)
+  }
+  const host = u.hostname.replace(/^www\.|^m\./, "")
+  const path = u.pathname
+  let m
+  if (/(^|\.)tiktok\.com$/.test(host) && (m = /^\/@([^/]+)\/(?:video|photo)\/([\w-]+)/.exec(path))) return { platform: "tiktok", id: m[2], handle: m[1] }
+  if (/(^|\.)instagram\.com$/.test(host) && (m = /^\/(?:[^/]+\/)?(?:reels?|p)\/([\w-]+)/.exec(path))) return { platform: "instagram", id: m[1], handle: null }
+  if (host === "youtu.be") return { platform: "youtube", id: path.slice(1).split("/")[0], handle: null }
+  if (/(^|\.)youtube\.com$/.test(host) && (m = /^\/shorts\/([\w-]+)/.exec(path))) return { platform: "youtube", id: m[1], handle: null }
+  if (/(^|\.)youtube\.com$/.test(host) && u.searchParams.get("v")) return { platform: "youtube", id: u.searchParams.get("v"), handle: null }
+  if (/(^|\.)facebook\.com$/.test(host) && /^\/ads\/library/.test(path) && u.searchParams.get("id")) return { platform: "meta_ads", id: u.searchParams.get("id"), handle: u.searchParams.get("view_all_page_id") }
+  return { platform: "web", id: `${host}${path}`.replace(/\/+$/, "").slice(0, 160), handle: null }
+}
+
+/** a post added by hand: { url, source: "wild" | "ours", maker?, format?, style?, hook?, summary?, note?, by? }.
+ *  Attributed to its maker (ours: the graph's own account, or `own`, the fingerprint's name), labelled when labels are
+ *  given (every axis, or none: then it's read like any unread post), and never counted. */
+export function addItem(g, p, now = Date.now(), own = null) {
+  if (!SOURCES.includes(p.source)) throw new Error(`say where it came from: ${SOURCES.join(" or ")}`)
+  const l = linkOf(p.url)
+  if (l.platform !== "web" && kindOf(l.platform) !== g.kind) throw new Error(g.kind === "ads" ? "this graph maps ads: that's a post" : "this graph maps posts: that's an ad")
+  const id = `${l.platform}:${l.id}`
+  const was = g.items.find((i) => i.id === id)
+  if (was) throw new Error(was.added ? `${id} is already here, added by hand` : `${id} is already here, pulled and measured: nothing to add`)
+  const given = g.axes.filter((a) => typeof p[a.id] === "string" && p[a.id].trim())
+  if (given.length && given.length < g.axes.length) throw new Error(`give every label (${g.axes.map((a) => a.id).join(", ")}) or none`)
+  const mine = g.brands.find((b) => b.role === "own" && !b.flag)
+  const named = (p.maker ?? "").trim().replace(/^@/, "")
+  const known = g.brands.find((b) => (l.handle && b.platform === l.platform && b.handle.toLowerCase() === l.handle.replace(/^@/, "").toLowerCase()) || (named && (slug(b.name) === slug(named) || b.handle.toLowerCase() === named.toLowerCase())))
+  const maker = p.source === "ours" ? (mine ?? null) : (known ?? null)
+  const name = maker?.name ?? (p.source === "ours" ? (named || own || "ours") : named || l.handle || "unknown maker")
+  if (p.source === "wild" && !maker && !named && !l.handle) throw new Error("say who made it (--maker): the link doesn't")
+  const item = {
+    id, url: p.url, platform: l.platform, brand: maker?.id ?? `maker:${slug(name) || "unknown"}`, by: name, caption: String(p.summary ?? p.note ?? "").slice(0, 1200), posted_at: null, seconds: null,
+    metrics: {}, result: { score: null, label: "not measured: added by hand" }, cover: p.cover ?? null, words: "",
+    added: { source: p.source, by: p.by ?? null, at: now, note: String(p.note ?? "").slice(0, 400) },
+  }
+  g.items.push(item)
+  if (given.length) applyReading(g, id, { ...p, looked: "given" })
+  return item
+}
+
+/** a post added by hand taken out; a pulled one can't be (the next pull would bring it back) */
+export function removeItem(g, id) {
+  const i = g.items.find((x) => x.id === id)
+  if (!i) throw new Error(`no post ${id} in this graph`)
+  if (!i.added) throw new Error(`${id} was pulled and measured: only posts added by hand come out`)
+  g.items = g.items.filter((x) => x !== i)
+  return i
+}
+
+// ---- the map by meaning, in words: TF-IDF over each read post's reading, flattened to its two widest directions
+
+const STOP = new Set("a an and are as at be but by for from has have in into is it its of on or that the their this to was were with you your our we they them he she his her not no so if then than just only also very can will what when who how all any more most one two".split(" "))
+const words = (t) => String(t).toLowerCase().match(/[a-z0-9']{2,}/g)?.filter((w) => !STOP.has(w)) ?? []
+const textOf = (g, i) => {
+  const lab = g.axes.map((a) => a.labels.find((l) => l.id === i.read?.labels[a.id])?.name ?? "").join(" ")
+  return [lab, i.read?.hook, i.read?.summary, i.added?.note, i.caption.slice(0, 300)].filter(Boolean).join(" ")
+}
+/** the read posts as unit TF-IDF vectors over one vocabulary, and a way to put any text in the same space */
+export function wordSpace(g) {
+  const items = readItems(g)
+  const docs = items.map((i) => words(textOf(g, i)))
+  const df = new Map()
+  for (const d of docs) for (const w of new Set(d)) df.set(w, (df.get(w) ?? 0) + 1)
+  const vocab = [...df.keys()].filter((w) => df.get(w) >= 2 || docs.length < 8)
+  const ix = new Map(vocab.map((w, k) => [w, k]))
+  const idf = vocab.map((w) => Math.log((1 + docs.length) / (1 + df.get(w))) + 1)
+  const vec = (ws) => {
+    const v = new Float64Array(vocab.length)
+    for (const w of ws) { const k = ix.get(w); if (k !== undefined) v[k] += idf[k] }
+    let n = 0
+    for (const x of v) n += x * x
+    n = Math.sqrt(n)
+    if (n) for (let k = 0; k < v.length; k++) v[k] /= n
+    return v
+  }
+  return { items, vecs: docs.map(vec), embed: (t) => vec(words(t)) }
+}
+const dot = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += a[k] * b[k]; return s }
+
+/** the two widest directions of the vectors (PCA by power iteration, the second taken after the first is removed),
+ *  each post's place on them scaled to -1..1. Deterministic: the start vector is fixed. */
+export function flatten(vecs, iters = 60) {
+  const n = vecs.length
+  if (n < 3 || !vecs[0]?.length) return vecs.map(() => [0, 0])
+  const d = vecs[0].length
+  const mean = new Float64Array(d)
+  for (const v of vecs) for (let k = 0; k < d; k++) mean[k] += v[k] / n
+  const X = vecs.map((v) => v.map((x, k) => x - mean[k]))
+  const dirs = []
+  for (let c = 0; c < 2; c++) {
+    let u = new Float64Array(d).map((_, k) => Math.sin(k * 12.9898 + c * 78.233) + 1e-3)
+    for (let t = 0; t < iters; t++) {
+      const proj = X.map((x) => dot(x, u))
+      const next = new Float64Array(d)
+      X.forEach((x, r) => { for (let k = 0; k < d; k++) next[k] += x[k] * proj[r] })
+      for (const p of dirs) { const s = dot(next, p); for (let k = 0; k < d; k++) next[k] -= s * p[k] }
+      const norm = Math.sqrt(dot(next, next))
+      if (!norm) break
+      u = next.map((x) => x / norm)
+    }
+    dirs.push(u)
+  }
+  const pts = X.map((x) => dirs.map((u) => dot(x, u)))
+  const span = [0, 1].map((a) => Math.max(1e-9, ...pts.map((p) => Math.abs(p[a]))))
+  return pts.map((p) => [Math.round((p[0] / span[0]) * 1000) / 1000, Math.round((p[1] / span[1]) * 1000) / 1000])
+}
+
+/** each read post's place on the map by meaning (i.at), and the posts nearest each (i.near, ids) */
+export function placeByWords(g) {
+  const { items, vecs } = wordSpace(g)
+  const at = flatten(vecs)
+  for (const i of g.items) { delete i.at; delete i.near }
+  items.forEach((i, k) => {
+    i.at = at[k]
+    i.near = items.map((x, j) => [x.id, j === k ? -1 : dot(vecs[k], vecs[j])]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id)
+  })
+  return items.length
+}
+
+/** the read posts nearest a post of the graph or a sentence, by cosine in words. Near means alike in what it is,
+ *  whoever made it and however it did: it claims nothing about results. */
+export function nearest(g, q, k = 8) {
+  const space = wordSpace(g)
+  const self = q.post ? space.items.findIndex((i) => i.id === q.post) : -1
+  if (q.post && self < 0) throw new Error(`no read post ${q.post} in this graph`)
+  const v = self >= 0 ? space.vecs[self] : space.embed(q.text ?? "")
+  if (!v.some((x) => x)) throw new Error("none of those words are in this graph's readings: say it the way the posts are described")
+  return space.items
+    .map((i, j) => ({ i, sim: j === self ? -1 : dot(v, space.vecs[j]) }))
+    .filter((x) => x.sim > 0)
+    .sort((a, b) => b.sim - a.sim)
+    .slice(0, k)
+    .map(({ i, sim }) => ({ id: i.id, url: i.url, by: i.by, from: originOf(i), likeness: Math.round(sim * 100) / 100, result: i.result.label, format: g.axes[0].labels.find((l) => l.id === i.read.labels[g.axes[0].id])?.name, style: g.axes[1].labels.find((l) => l.id === i.read.labels[g.axes[1].id])?.name, hook: i.read.hook, summary: i.read.summary }))
+}
+
+// ---- the brands we pull from
+
+/** every maker across graphs as one brand a company (merged by its site, else its name): its accounts, its role in
+ *  each graph, its posts (pulled, found, ours) and the concepts it makes most (format · style) */
+export function brandIndex(graphs) {
+  const host = (s) => (s ? String(s).replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].toLowerCase() : "")
+  const out = new Map()
+  for (const g of graphs) {
+    const [F, S] = g.axes
+    const name = (a, id) => a.labels.find((l) => l.id === id)?.name ?? id
+    const makers = new Map()
+    for (const b of g.brands) makers.set(b.id, { key: host(b.site) || slug(b.name) || b.id, name: b.name, site: host(b.site) || null, industry: b.industry, about: b.about, account: { platform: b.platform, handle: b.handle, followers: b.followers, ...(b.flag ? { left_out: b.flag } : {}) }, role: b.role ?? null })
+    for (const i of g.items) if (!makers.has(i.brand)) makers.set(i.brand, { key: slug(i.by) || i.brand, name: i.by, site: null, industry: null, about: "", account: null, role: null })
+    for (const [id, m] of makers) {
+      const e = out.get(m.key) ?? { name: m.name, site: m.site, industry: null, about: "", accounts: [], graphs: [], posts: 0, found: 0, ours: 0, pairs: new Map() }
+      e.site ??= m.site
+      e.industry ??= m.industry ?? null
+      e.about ||= m.about ?? ""
+      if (m.account && !e.accounts.some((a) => a.platform === m.account.platform && a.handle === m.account.handle)) e.accounts.push(m.account)
+      const mine = g.items.filter((i) => i.brand === id)
+      if (!e.graphs.some((x) => x.graph === g.title)) e.graphs.push({ graph: g.title, ...(m.role ? { role: m.role } : {}) })
+      e.posts += mine.filter((i) => !i.added).length
+      e.found += mine.filter((i) => originOf(i) === "found").length
+      e.ours += mine.filter((i) => originOf(i) === "ours").length
+      for (const i of mine) if (i.read) { const k = `${name(F, i.read.labels[F.id])} · ${name(S, i.read.labels[S.id])}`; e.pairs.set(k, (e.pairs.get(k) ?? 0) + 1) }
+      out.set(m.key, e)
+    }
+  }
+  return [...out.values()]
+    .map(({ pairs, ...e }) => ({ ...e, makes: [...pairs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} (${n})`) }))
+    .sort((a, b) => b.posts + b.found + b.ours - (a.posts + a.found + a.ours))
 }
