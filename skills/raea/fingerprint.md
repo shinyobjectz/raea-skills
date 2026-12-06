@@ -27,9 +27,6 @@ raea fingerprint report              # what each axis has learned, in the person
 - The fingerprint is context: read what it has learned before you make the piece, and make it to that. It never
   grades your work, and you don't score your own cut with it. `raea fingerprint score` is a report for the person,
   when they ask for one.
-- A 3D shot: render it with `--layers` and `--aov -o out/shot.aov` beside it, run
-  `raea fingerprint things out/shot.mp4 --json > things.json`, then `raea floor out/shot.mp4 --things things.json`
-  for a thing floating or passing through another, the camera lurching mid-move, or an empty frame.
 - References the person admires: `raea fingerprint profile REFS... --as NAME`, then `score --profile NAME` says which
   measures fall outside their ranges, where, and which way to move.
 

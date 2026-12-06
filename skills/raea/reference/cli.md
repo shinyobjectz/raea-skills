@@ -213,11 +213,11 @@ Flags: `--client` (1), `--json`, `--no-client`, `--remote` (1), `--storage` (1).
 Access: HEADLESS. Arguments besides flags: 1.
 
 ```
-raea check [PROJECT|EDIT.tsx] [--composition ID] [--only ID] [--taste T] [--render OUT | --no-render] [--json]   (every check that applies to each composition, over its frames: raea's floor on its newest render, the person's, the workspace's and the project's taste.ts (each line's check: one of raea's forms or checks by name, or a project's .ts check); what needs a render and has none waits, and says so)
-raea check VIDEO.mp4 [--manifest render.json] [--words W.json] [--perception P.json] [--things T.json] [--shape 16:9|9:16|4:5|1:1] [--platform tiktok|reels|shorts] [--taste taste.ts|DIR] [-o check.json]   (an export against the floor: clipped text, contrast, safe areas, freezes, flashing, cues, loudness, blotching, a placeholder brand kit, and with --things what `raea fingerprint things --json` found: a thing floating or passing through another, the camera lurching mid-move, an empty frame; its findings errors, warns and notes)
+raea check [PROJECT|EDIT.tsx] [--composition ID] [--only ID] [--render OUT | --no-render] [--json]   (every check that applies to each composition, over its frames: raea's floor on its newest render, the person's, the workspace's and the project's taste.ts (each line's check: one of raea's forms or checks by name, or a project's .ts check); what needs a render and has none waits, and says so)
+raea check VIDEO.mp4 [--manifest render.json] [--words W.json] [--perception P.json] [--shape 16:9|9:16|4:5|1:1] [--platform tiktok|reels|shorts] [-o check.json]   (an export against the floor: clipped text, contrast, safe areas, freezes, flashing, cues, loudness, blotching, a placeholder brand kit; its findings errors, warns and notes)
 ```
 
-Flags: `--composition` (1), `--json`, `--manifest` (1), `--no-render`, `--only` (1), `--perception` (1), `--platform` (1), `--render` (1), `--shape` (1), `--taste` (1), `--things` (1), `--words` (1), `-o` (1).
+Flags: `--composition` (1), `--json`, `--manifest` (1), `--no-render`, `--only` (1), `--perception` (1), `--platform` (1), `--render` (1), `--shape` (1), `--words` (1), `-o` (1).
 
 ## raea hook
 
