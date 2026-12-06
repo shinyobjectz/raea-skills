@@ -79,8 +79,8 @@ Rendering needs raea on a computer, so in chat the skill can explain and write c
 ## What it runs and sends
 
 The plugin itself sends nothing anywhere and stores nothing. Its hook script (`hooks/raea-hook.sh`) runs
-`raea hook claude` on your computer, which reads the tool call Claude Code hands it, may run raea's quick check on the
-saved file, and keeps a small marker under `~/.raea/hooks` so a command it stopped goes through when tried again. It
+`raea hook claude` on your computer, which reads the tool call Claude Code hands it, may run `raea check` on the brief's
+goals as a turn ends, and keeps a small marker under `~/.raea/hooks` so a command it stopped goes through when tried again. It
 reads `~/.claude/settings.json` only to see whether raea's hooks are already there.
 
 The video-decompiler skill's tools run on your computer too (Python, `ffmpeg`, `ffprobe` and `raea`) and reach no

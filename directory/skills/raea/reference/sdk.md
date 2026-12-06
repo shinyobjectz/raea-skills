@@ -7,7 +7,7 @@ with a capital, hooks with `use`. A component's props are in its file.
 
 ## `raea` (sdk/raea/src/index.tsx)
 
-`ACTION_KEY`, `AbsoluteFill`, `Animate`, `Audio`, `Clock`, `Composition`, `EFFECTS`, `EFFECT_FNS`, `Easing`, `Effect`, `FEED_KEY`, `Freeze`, `HOLD_TIMEOUT_MS`, `Img`, `InputRegion`, `Loop`, `MEDIA_ROOT`, `Mix`, `Nudge`, `OffthreadVideo`, `Overlay`, `Region`, `SPACE_KEY`, `Sequence`, `Series`, `SongPlot`, `Stagger`, `Transition`, `Video`, `actionsIn`, `applyActions`, `cancelRender`, `continueRender`, `curve`, `curveFn`, `delay`, `delayRender`, `effectAt`, `effectFilter`, `effectPartsError`, `fade`, `feedIn`, `fill`, `findPhrase`, `firstDecider`, `fish`, `getCompositions`, `getInputProps`, `gridDelay`, `inState`, `interpolate`, `interpolateColors`, `isGeneratedAsset`, `keyEdges`, `lyria`, `machine`, `measureSpring`, `move`, `moves`, `overlays`, `parallel`, `partsFilter`, `pop`, `proofBoxes`, `propsFingerprint`, `pushIn`, `random`, `regionBand`, `registerRoot`, `replayDecider`, `reverse`, `rise`, `sampleAnimation`, `sao`, `sequence`, `sequenceGap`, `slam`, `slide`, `song`, `songAt`, `speedLength`, `speedPoints`, `speedSource`, `spring`, `stagger`, `stateOf`, `staticFile`, `stepAll`, `strike`, `tick`, `tickClocks`, `timeline`, `toMove`, `track`, `transitionOf`, `useControl`, `useCurrentFrame`, `useGameEvents`, `useGameState`, `useInput`, `useRegion`, `useSong`, `useVideoConfig`, `useWords`, `wipe`, `word`
+`ACTION_KEY`, `AbsoluteFill`, `Animate`, `Audio`, `Captions`, `Clock`, `Composition`, `EFFECTS`, `EFFECT_FNS`, `EMOJI_FONTS`, `Easing`, `Effect`, `EmojiText`, `FEED_KEY`, `Freeze`, `HOLD_TIMEOUT_MS`, `HugText`, `Img`, `InputRegion`, `Loop`, `MEDIA_ROOT`, `Mix`, `Nudge`, `OffthreadVideo`, `Overlay`, `Region`, `SPACE_KEY`, `Sequence`, `Series`, `SongPlot`, `Stagger`, `Transition`, `Video`, `actionsIn`, `applyActions`, `cancelRender`, `captionAt`, `continueRender`, `curve`, `curveFn`, `delay`, `delayRender`, `effectAt`, `effectFilter`, `effectPartsError`, `fade`, `feedIn`, `fill`, `findPhrase`, `firstDecider`, `fish`, `getCompositions`, `getInputProps`, `gridDelay`, `groupWords`, `hugPath`, `inState`, `interpolate`, `interpolateColors`, `isGeneratedAsset`, `keyEdges`, `lyria`, `machine`, `measureSpring`, `move`, `moves`, `overlays`, `parallel`, `partsFilter`, `pop`, `proofBoxes`, `propsFingerprint`, `pushIn`, `random`, `regionBand`, `registerRoot`, `replayDecider`, `reverse`, `rise`, `sampleAnimation`, `sao`, `sequence`, `sequenceGap`, `slam`, `slide`, `song`, `songAt`, `speedLength`, `speedPoints`, `speedSource`, `spring`, `stagger`, `stateOf`, `staticFile`, `stepAll`, `strike`, `tick`, `tickClocks`, `timeline`, `toMove`, `track`, `transitionOf`, `useControl`, `useCurrentFrame`, `useGameEvents`, `useGameState`, `useInput`, `useRegion`, `useSong`, `useVideoConfig`, `useWords`, `wipe`, `word`
 
 ## `raea/3d` (sdk/raea/src/3d.tsx)
 
@@ -21,13 +21,9 @@ with a capital, hooks with `use`. A component's props are in its file.
 
 `App`, `BevyApp`, `Composition`, `First`, `FixedFirst`, `FixedLast`, `FixedPostUpdate`, `FixedPreUpdate`, `FixedUpdate`, `Last`, `PluginGroup`, `PostStartup`, `PostUpdate`, `PreStartup`, `PreUpdate`, `RunFixedMainLoop`, `SpawnScene`, `Startup`, `StateTransition`, `Update`, `clearRegistry`, `conditions`, `definePlugin`, `getCompositions`, `getInputProps`, `registerRoot`, `useControl`
 
-## `raea/ask` (sdk/raea/src/ask.ts)
-
-`SETS`, `ask`, `askMany`
-
 ## `raea/asset` (sdk/raea/src/asset.ts)
 
-`MEDIA_ROOT`, `fish`, `glbBytes`, `isGeneratedAsset`, `linearRgba`, `lyria`, `sao`, `staticFile`, `tokensynthNote`, `writeGlb`
+`MEDIA_ROOT`, `describedAssets`, `fish`, `glbBytes`, `isGeneratedAsset`, `linearRgba`, `lyria`, `sao`, `staticFile`, `tokensynthNote`, `writeGlb`
 
 ## `raea/audio` (sdk/raea/src/audio.ts)
 
@@ -35,7 +31,7 @@ with a capital, hooks with `use`. A component's props are in its file.
 
 ## `raea/brief` (sdk/raea/src/brief.ts)
 
-`brief`, `cut`, `fingerprint`, `goal`, `kit`, `parts`, `plan`, `rules`, `scene`, `script`, `shot`, `taste`, `workflow`
+`brief`, `cut`, `fingerprint`, `goal`, `kit`, `parts`, `plan`, `playable`, `rules`, `scene`, `script`, `shot`, `taste`, `workflow`
 
 ## `raea/camera` (sdk/raea/src/camera.ts)
 
@@ -72,6 +68,10 @@ with a capital, hooks with `use`. A component's props are in its file.
 ## `raea/hold` (sdk/raea/src/hold.ts)
 
 `HOLD_TIMEOUT_MS`, `cancelRender`, `continueRender`, `delayRender`
+
+## `raea/hug-text` (sdk/raea/src/hug-text.tsx)
+
+`EMOJI_FONTS`, `EmojiText`, `HugText`, `hugPath`
 
 ## `raea/image` (sdk/raea/src/image.ts)
 
@@ -139,7 +139,7 @@ with a capital, hooks with `use`. A component's props are in its file.
 
 ## `raea/ui` (sdk/raea/src/ui.ts)
 
-`ACTION_KEY`, `AbsoluteFill`, `AngularColorStop`, `BorderRadius`, `BoxShadow`, `BoxShadowSamples`, `ColorStop`, `ConicGradient`, `CornerRadius`, `EditableText`, `FEED_KEY`, `FontAtlasSet`, `FontCx`, `FontFeatureTag`, `FontSource`, `FontVariationTag`, `FontWidth`, `GhostNode`, `GlobalUiDebugOptions`, `GridPlacement`, `GridTrack`, `ImageNode`, `ImagePlugin`, `InlineImage`, `LinearGradient`, `MaterialNode`, `Node`, `Overflow`, `OverflowClipMargin`, `RadialGradient`, `Region`, `RepeatedGridTrack`, `Rot2`, `SPACE_KEY`, `Scrollbar`, `ScrollbarThumb`, `Text`, `Text2d`, `TextShadow`, `TextSpan`, `TextureAtlasLayout`, `UiPosition`, `UiRect`, `UiScale`, `UiTargetCamera`, `UiTexture`, `UiTransform`, `Val2`, `Viewport`, `actionsIn`, `applyActions`, `auto`, `feedIn`, `percent`, `proofBoxes`, `px`, `regionBand`, `targetImage`, `useRegion`, `vh`, `vmax`, `vmin`, `vw`
+`ACTION_KEY`, `AbsoluteFill`, `AngularColorStop`, `BorderRadius`, `BoxShadow`, `BoxShadowSamples`, `ColorStop`, `ConicGradient`, `CornerRadius`, `EditableText`, `FEED_KEY`, `FontAtlasSet`, `FontCx`, `FontFeatureTag`, `FontSource`, `FontVariationTag`, `FontWidth`, `GhostNode`, `GlobalUiDebugOptions`, `GridPlacement`, `GridTrack`, `ImageNode`, `ImagePlugin`, `InlineImage`, `LinearGradient`, `MaterialNode`, `Node`, `Overflow`, `OverflowClipMargin`, `RadialGradient`, `Region`, `RepeatedGridTrack`, `Rot2`, `SPACE_KEY`, `Scrollbar`, `ScrollbarThumb`, `Text`, `Text2d`, `TextShadow`, `TextSpan`, `TextureAtlasLayout`, `UiPosition`, `UiRect`, `UiScale`, `UiTargetCamera`, `UiTexture`, `UiTransform`, `Val2`, `Viewport`, `ZONE_INSET`, `actionsIn`, `applyActions`, `auto`, `feedIn`, `percent`, `proofBoxes`, `px`, `regionBand`, `targetImage`, `useRegion`, `vh`, `vmax`, `vmin`, `vw`
 
 ## `raea/video` (sdk/raea/src/video.ts)
 

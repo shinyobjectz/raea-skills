@@ -28,7 +28,7 @@ A goal made with `cut({...})` or `rules({...})` takes these fields:
 | Field | What it is |
 | --- | --- |
 | `aim` | what the goal is, in the person's words |
-| `rules` | `{ id, run? , timeout?, file?, says? }[]`: what must hold before you stop (below) |
+| `rules` | `{ id, run?, timeout?, file? }[]`: what must hold before you stop (below) |
 | `cut` | a cut job's contract, the brief as rules (below) |
 | `deliverables` | files that must exist when it's done, relative to brief.ts (a cut goal lists its own) |
 | `previews` | what it shows but never delivers (`review/` and `previews/` when left out) |
@@ -57,11 +57,12 @@ A cut's `id` is `[a-z0-9_]` and unique. Each format lands as `out/cuts/<id>_<for
 `out/cuts/a1_s1_9x16.mp4`. `text` is `"captions"`, `"hook"` or `"none"`. `kind` is `"solo"` or `"mashup"`. `hook` is
 one of the brief's hook types, as the brief names it.
 
-A cut's `beats` are decided before it's cut, in order: `{ at, feel, story?, asl?, tempo? }[]`. `at` is where the beat
-starts, in seconds from the cut's start (0 for the first). `feel` is what the viewer feels there, in the person's
-words, and `story` is what they understand by its end. A fresh critic watches each beat for both. `asl` is the beat's
-average shot length in seconds, and `tempo` is how its shot lengths move: `"build"` (shorter as it goes), `"release"`
-(longer) or `"hold"` (even). The montage check holds the cut to them.
+A playable is `goal: playable({ aim, playable: { game: "game.tsx", orientation?, networks? } })`. It's held to both
+orientations and every network unless brief.ts says otherwise, so a brief that asks for one shape writes it:
+`orientation: "portrait"` for 9:16, `"landscape"` for 16:9. A brief that names its networks lists them in `networks`.
+
+A cut's beats are yours, never the brief's: plan them in your own notes, never in brief.ts. Nothing grades a plan
+against itself.
 
 ## Rules
 
@@ -69,11 +70,9 @@ average shot length in seconds, and `tempo` is how its shot lengths move: `"buil
 | --- | --- | --- |
 | `run` | `{ id: "tests", run: "bun test" }` | the command must exit 0 in brief.ts's folder (300 s unless `timeout` says otherwise) |
 | `file` | `{ id: "sheet", file: "review/sheet.png" }` | the file must exist (`a\|b`: either one; `dir/`: three or more pictures in it) |
-| `says` | `{ id: "logo_end", says: "The wordmark is on screen in each cut's last 3 seconds" }` | words that must be true of the work, judged by a fresh critic, never by you |
-
-You don't run the critic yourself or choose it: `raea goal check` asks for a verdict when one is missing or older than
-the work. A `says` rule about a video ("in each cut's last 3 seconds") is watched and heard. One about files or text
-is read.
+Nothing else is a rule: a sentence that must be true of the work ("the wordmark is on screen at the end") is how you
+build it, not something a model grades after (raea docs/check.feature). Where it can be measured, make it a `run`
+rule or a `file`; otherwise leave it to the person's review.
 
 ## An example
 
@@ -94,14 +93,7 @@ export default brief({
       seconds: [20, 40],
       formats: ["9:16"],
       cuts: [
-        {
-          id: "a1_s1", angle: "Angle 1", kind: "solo", hook: "Direct Problem", text: "captions",
-          beats: [
-            { at: 0, feel: "caught off guard, curious", story: "she's a real tea drinker, not an actor", asl: 1.5, tempo: "build" },
-            { at: 4, feel: "the small sadness of bad tea at home", story: "bagged tea tastes like paper to her", asl: 3, tempo: "hold" },
-            { at: 14, feel: "the surprise of a good first sip", story: "Juniper is the shop's taste at home", asl: 2, tempo: "release" },
-          ],
-        },
+        { id: "a1_s1", angle: "Angle 1", kind: "solo", hook: "Direct Problem", text: "captions" },
         { id: "a1_s2", angle: "Angle 1", kind: "mashup", hook: "Reaction", text: "captions" },
       ],
       say: [{ text: "free shipping over $35", from: "Mention: free shipping over $35", every: false }],
@@ -116,11 +108,8 @@ export default brief({
         },
       ],
     },
-    rules: [
-      { id: "wordmark_end", says: "The Juniper wordmark is on screen in each cut's last 3 seconds" },
-    ],
   }),
 })
 ```
 
-Write it, then run `raea goal check`. It names each rule that doesn't hold and the line of the brief it came from.
+Write it, then run `raea check`. It names each rule that doesn't hold and the line of the brief it came from.

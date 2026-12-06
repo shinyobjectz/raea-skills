@@ -25,9 +25,10 @@ The skill uses the `raea` command, which you install yourself:
 The skill tells Claude how to install it when you ask for something that needs it. raea's installer also copies the
 whole skill, kits included, into `~/.claude/skills`.
 
-raea has two hooks for Claude Code: before a shell command, media opened in the Mac's viewer goes to `raea show`
-instead, and after a composition is saved, raea's quick check runs on it. This plugin doesn't add them. To add them,
-run `raea skills install --agent claude`, or install the whole plugin from GitHub in Claude Code:
+raea has hooks for Claude Code: before a shell command, media opened in the Mac's viewer goes to `raea show`
+instead, and as a turn ends `raea check` holds the brief's goals. Nothing is checked after a save. This plugin
+doesn't add them. To add them, run `raea skills install --agent claude`, or install the whole plugin from GitHub in
+Claude Code:
 
 ```
 /plugin install raea --marketplace shinyobjectz/raea-skills
