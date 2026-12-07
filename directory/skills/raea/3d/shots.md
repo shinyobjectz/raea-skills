@@ -49,6 +49,9 @@ before it says done.
 6. **Grade.** `<Grade {...gradeLook("cinematic")} />` from `raea/post_process`: clean, cinematic, gritty or vintage,
    each a starting point to change (`gradeLook("vintage", { vignette: 0.2 })`).
 7. **Finals** go to `out/shots/NAME.mp4` (or `.png` for a still), long ones on the render farm.
+8. **Sound.** A shot has no music unless the brief asks for it. Its own sounds say more: steam's hiss, a cup set
+   down, a room's air (`motion/sound.md`). Music the brief asks for is made for the shot, moving with it
+   (`motion/music.md`), never a pad or a drone held under every second.
 
 ## Why
 
@@ -62,4 +65,6 @@ before it says done.
 
 - A walkthrough at 1.2 m/s: it reads as a drone. A person looking around walks 0.4-0.6 m/s.
 - Handheld noise from random numbers per frame: it jitters. Use `handheld`, which has nothing above 1.9 Hz.
+- An ambient pad or drone laid under a product shot because it felt empty: it reads as stock. Leave it to the
+  shot's own sounds, or to music the brief asked for.
 - A shot without its `composition`: `raea make framing` can't draw it, and `raea spec brief.ts --as make` says so.
