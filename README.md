@@ -1,3 +1,5 @@
+> **Moved.** These skills now live in the raea repository, in [`skills/`](https://github.com/shinyobjectz/raea/tree/main/skills), with one copy each (raea #501). This repository is archived and no longer updated.
+
 # raea-skills
 
 The official skills library for [raea](https://raea.io), the Render Anything
